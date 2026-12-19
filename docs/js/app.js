@@ -3,6 +3,7 @@ import { renderSettings, setUpBackup } from './backup-screen.js';
 import { renderDetail, setUpDetail } from './detail.js';
 import { setUpFeedback } from './feedback.js';
 import { renderGallery, renderSaved, setUpGallery } from './gallery.js';
+import { setUpOffline } from './offline.js';
 import { renderOutfit, setUpOutfit } from './outfit.js';
 import { parseRoute } from './route.js';
 import { renderStatistics, setUpStatistics } from './statistics-screen.js';
@@ -83,3 +84,4 @@ showRoute();
 window.addEventListener('hashchange', showRoute);
 // iOS Safari only applies :active styles when a touch listener exists.
 document.addEventListener('touchstart', () => {}, { passive: true });
+setUpOffline();

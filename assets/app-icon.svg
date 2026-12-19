@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="left" x1="0" x2="1"><stop offset="0" stop-color="#E2C3BF"/><stop offset=".6" stop-color="#F3E0DC"/><stop offset="1" stop-color="#E6CBC7"/></linearGradient>
+    <linearGradient id="right" x1="1" x2="0"><stop offset="0" stop-color="#E2C3BF"/><stop offset=".6" stop-color="#F3E0DC"/><stop offset="1" stop-color="#E6CBC7"/></linearGradient>
+  </defs>
+  <rect width="512" height="1024" fill="url(#left)"/>
+  <rect x="512" width="512" height="1024" fill="url(#right)"/>
+  <g fill="none" stroke="#D2AAA6" stroke-width="10">
+    <rect x="84" y="84" width="356" height="856" rx="36"/><rect x="584" y="84" width="356" height="856" rx="36"/>
+  </g>
+  <path d="M512 0v1024" stroke="#C99F9B" stroke-width="8"/>
+  <circle cx="512" cy="512" r="300" fill="#FAF3F1"/>
+  <g transform="translate(512 512) scale(21) translate(-12 -10.500)" fill="none" stroke="#9B5163" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9V8c0-1 2-1.3 2-3a2 2 0 0 0-4 0M12 9l8.6 6.3c1 .8.5 2.2-.8 2.2H4.2c-1.3 0-1.800-1.4-.8-2.2z"/></g>
+</svg>

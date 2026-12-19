@@ -36,7 +36,19 @@ un fișier dezarhivat și arhivat din nou poate fi refuzat.
 python3 tools/stamp.py
 ```
 
-Actualizează versiunile fișierelor din `index.html`, ca telefonul să nu amestece cod vechi cu cod nou.
+Actualizează versiunile fișierelor din `index.html` și lista din `sw.js`, ca telefonul să nu amestece cod vechi
+cu cod nou. Fără acest pas, telefonul nu află că există o versiune nouă.
+
+Aplicația instalată pornește din memoria telefonului și descarcă versiunea nouă în fundal; ea apare la următoarea
+pornire. La fel și pe `localhost`: după o modificare, rulează `stamp.py` și reîncarcă pagina de două ori.
+
+## Iconița și ecranul de pornire
+
+```bash
+swift tools/images.swift
+```
+
+Se rulează doar după o schimbare în `assets/app-icon.svg` sau la ușile dulapului.
 
 ## Forme de haine noi (opțional, doar pe Mac)
 
