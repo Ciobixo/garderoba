@@ -22,3 +22,11 @@ Pe Mac: <http://localhost:8780>. Pe iPhone, în aceeași rețea Wi-Fi: `http://<
 ```bash
 node --test "tests/*.test.js"
 ```
+
+## Înainte de publicare
+
+```bash
+python3 tools/stamp.py
+```
+
+Actualizează versiunile fișierelor din `index.html`, ca telefonul să nu amestece cod vechi cu cod nou.
