@@ -1,4 +1,4 @@
-"""Adds a content hash to every CSS and JS address in docs/index.html.
+"""Adds a content hash to every CSS, JS, garment shape and mannequin address in docs/index.html.
 
 GitHub Pages lets browsers cache files for 10 minutes. Without this, a phone can
 mix a new page with old code. Run before each publish; --check only verifies.
@@ -21,7 +21,7 @@ def stamped(path):
 
 def stamp(html):
     html = IMPORT_MAP.sub("", html)
-    html = re.sub(r'"((?:css|js)/[\w-]+\.(?:css|js))(?:\?v=\w+)?"', lambda m: f'"{stamped(m[1])}"', html)
+    html = re.sub(r'"((?:css|js|drape|images)/[\w-]+\.(?:css|js|drape|webp))(?:\?v=\w+)?"', lambda m: f'"{stamped(m[1])}"', html)
     modules = sorted(p.relative_to(DOCS).as_posix() for p in (DOCS / "js").glob("*.js"))
     imports = {f"./{path}": f"./{stamped(path)}" for path in modules}
     tag = f'  <script type="importmap">{json.dumps({"imports": imports})}</script>\n'

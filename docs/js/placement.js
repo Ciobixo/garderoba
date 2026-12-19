@@ -10,6 +10,8 @@ const DEFAULTS = Object.freeze({
   geci: { layer: 4, x: 0, y: 0.35, maxWidth: 0.46, maxHeight: 0.42 },
   accesorii: { layer: 5, x: 0.23, y: 0.45, maxWidth: 0.18, maxHeight: 0.18 },
 });
+// Raise when the mannequin or the fitting changes, so saved garments move to their new place.
+export const FIT_VERSION = 4;
 const MIN_WIDTH = 0.05;
 const MAX_WIDTH = 2;
 
@@ -21,7 +23,14 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
  */
 export function createPlacement({ id, category }, aspect, home = null) {
   const { layer, x, y, maxWidth, maxHeight } = DEFAULTS[category];
-  return { itemId: id, layer, ...(home ?? { x, y, width: Math.min(maxWidth, maxHeight * aspect) }) };
+  return { itemId: id, layer, fit: FIT_VERSION, ...(home ?? { x, y, width: Math.min(maxWidth, maxHeight * aspect) }) };
+}
+
+/** Brings placements saved with an older fitting to the garment's current place. */
+export function refreshPlacements(placements, homeOf) {
+  return placements.map((placement) => (
+    placement.fit === FIT_VERSION ? placement : { ...placement, ...homeOf(placement.itemId), fit: FIT_VERSION }
+  ));
 }
 
 /** The arms hang in front of trousers and shoes, but inside tops, dresses and jackets. */

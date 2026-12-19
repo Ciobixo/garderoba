@@ -13,7 +13,9 @@
   <link rel="stylesheet" href="css/wardrobe.css?v=4c950f6e">
   <link rel="stylesheet" href="css/items.css?v=9c5dae5f">
   <link rel="stylesheet" href="css/outfit.css?v=1d287d22">
-  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=2a873d00", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5bf192af", "./js/detail.js": "./js/detail.js?v=d6d60a0c", "./js/dress.js": "./js/dress.js?v=e14b646a", "./js/fit.js": "./js/fit.js?v=3d18c581", "./js/gallery.js": "./js/gallery.js?v=3451dc33", "./js/gestures.js": "./js/gestures.js?v=00e315b6", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/masks.js": "./js/masks.js?v=a0a15745", "./js/outfit.js": "./js/outfit.js?v=f85f7105", "./js/outfits.js": "./js/outfits.js?v=447e75b2", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/placement.js": "./js/placement.js?v=bc221fd7", "./js/render.js": "./js/render.js?v=4aa78dc3", "./js/route.js": "./js/route.js?v=7eb6cf2a", "./js/shape.js": "./js/shape.js?v=5e09e6c3", "./js/ui.js": "./js/ui.js?v=abbf1e26", "./js/wardrobe.js": "./js/wardrobe.js?v=bfd52cb3", "./js/warp.js": "./js/warp.js?v=b153cb6b"}}</script>
+  <link rel="preload" as="fetch" crossorigin data-drape="tshirt" href="drape/tshirt.drape?v=5dc68aa1">
+  <link rel="preload" as="fetch" crossorigin data-drape="jeans" href="drape/jeans.drape?v=e0fdb699">
+  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=2a873d00", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5bf192af", "./js/detail.js": "./js/detail.js?v=d6d60a0c", "./js/drape.js": "./js/drape.js?v=a79dbeb4", "./js/dress.js": "./js/dress.js?v=bbc59dc9", "./js/fit.js": "./js/fit.js?v=f83732b7", "./js/gallery.js": "./js/gallery.js?v=3451dc33", "./js/gestures.js": "./js/gestures.js?v=00e315b6", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/landmarks.js": "./js/landmarks.js?v=61313276", "./js/masks.js": "./js/masks.js?v=a0a15745", "./js/outfit.js": "./js/outfit.js?v=9c21e092", "./js/outfits.js": "./js/outfits.js?v=447e75b2", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/placement.js": "./js/placement.js?v=9ceec69f", "./js/render.js": "./js/render.js?v=4aa78dc3", "./js/route.js": "./js/route.js?v=7eb6cf2a", "./js/shape.js": "./js/shape.js?v=f542c78c", "./js/spline.js": "./js/spline.js?v=2adb603f", "./js/ui.js": "./js/ui.js?v=abbf1e26", "./js/wardrobe.js": "./js/wardrobe.js?v=bfd52cb3", "./js/warp.js": "./js/warp.js?v=b153cb6b"}}</script>
 </head>
 <body>
   <main>
@@ -91,8 +93,8 @@
       </div>
       <div class="stage-area">
         <div id="canvas" class="canvas">
-          <img id="mannequin" class="mannequin" src="images/mannequin.svg" alt="" draggable="false">
-          <div id="canvas-layers"><img id="mannequin-arms" class="mannequin" src="images/mannequin-arms.svg" alt="" draggable="false"></div>
+          <img id="mannequin" class="mannequin" src="images/mannequin.webp?v=b8a063a2" alt="" draggable="false">
+          <div id="canvas-layers"><img id="mannequin-arms" class="mannequin" src="images/mannequin-arms.webp?v=9c8072d4" alt="" draggable="false"></div>
           <p id="canvas-hint" class="canvas-hint" hidden>Atinge o haină de mai jos</p>
         </div>
         <div class="canvas-tools canvas-tools-left">

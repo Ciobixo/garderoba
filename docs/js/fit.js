@@ -1,5 +1,5 @@
 // Geometry of the mannequin in canvas units (1 = canvas height, x = 0 is its center line).
-// Must match images/mannequin.svg and images/mannequin-arms.svg, drawn 1000 units tall.
+// Must match the mannequin in tools/blender/body.py.
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -14,9 +14,9 @@ export const FITS = Object.freeze({
 });
 
 // [height, half width] of the torso.
-const CONTOUR = [[0.17, 0.07], [0.2, 0.1], [0.26, 0.084], [0.33, 0.076], [0.38, 0.066], [0.43, 0.079], [0.49, 0.092], [0.53, 0.09]];
+const CONTOUR = [[0.17, 0.05], [0.19, 0.095], [0.25, 0.087], [0.33, 0.075], [0.38, 0.067], [0.43, 0.08], [0.49, 0.092], [0.53, 0.09]];
 // [height, center] of the arm, from shoulder to finger tips.
-const ARM = [[0.22, 0.097], [0.358, 0.132], [0.483, 0.15], [0.565, 0.153]];
+const ARM = [[0.2, 0.097], [0.55, 0.165]];
 const CHEST = [0.24, 0.32];
 const HIPS = [0.49, 0.58];
 const MAX_SLEEVE_ROTATION = Math.PI / 3.6;

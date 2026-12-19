@@ -6,7 +6,7 @@ import { itemsInCategory } from './items.js';
 import { createOutfit, updateOutfit } from './outfits.js';
 import { createMask } from './masks.js';
 import {
-  addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, transformPlacement,
+  addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, refreshPlacements, transformPlacement,
 } from './placement.js';
 import { renderOutfitImage } from './render.js';
 import { confirmAction, describeItem, imageUrl, releaseImageUrl, reportError, showToast } from './ui.js';
@@ -94,7 +94,7 @@ async function createGarment(item) {
   const image = new Image();
   image.src = imageUrl(item);
   await image.decode();
-  const { canvas: picture, aspect, home } = dressGarment(image, item.category);
+  const { canvas: picture, aspect, home } = await dressGarment(image, item.category);
   picture.setAttribute('role', 'img');
   picture.setAttribute('aria-label', describeItem(item));
   const element = document.createElement('div');
@@ -191,7 +191,7 @@ export async function renderOutfit(outfitId, isCurrent) {
   editedOutfit = outfit;
   document.querySelector('#outfit-title').textContent = outfit ? 'Editezi ținuta' : 'Ținută nouă';
   renderTray();
-  update(draft, null);
+  update(refreshPlacements(draft, (id) => loaded.get(id).home), null);
 }
 
 async function save(name) {

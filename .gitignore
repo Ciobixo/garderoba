@@ -8,3 +8,5 @@ assets/inspiration/*
 
 # Local photos used only for testing.
 docs/_samples/
+
+__pycache__/

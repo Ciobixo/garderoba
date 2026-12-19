@@ -109,7 +109,8 @@ const SLEEVE_REACH = 1.12;
 const MIN_SLEEVE_AREA = 0.02;
 
 /** Tells whether a pixel belongs to the sleeve on one side (-1 left, 1 right). */
-export function isSleevePixel(x, y, rows, { side, armpit, edge, axis }) {
+export function isSleevePixel(x, y, rows, { side, armpit, edge, axis, end = Infinity }) {
+  if (y >= end) return false;
   const isPastEdge = (x + 0.5 - edge) * side > 0;
   if (y < armpit) return isPastEdge;
   const body = centralRun(rows[y], axis);
@@ -118,6 +119,14 @@ export function isSleevePixel(x, y, rows, { side, armpit, edge, axis }) {
   const isMerged = !body || Math.abs(bodyEnd - axis) > Math.abs(edge - axis) * SLEEVE_REACH;
   if (isMerged) return isPastEdge;
   return side < 0 ? x < bodyEnd : x >= bodyEnd;
+}
+
+/** First row below the sleeve; a wavy hem has loose fabric beside the body too, further down. */
+function findSleeveEnd(rows, sleeve) {
+  const end = rows.findIndex((runs, y) => y > sleeve.armpit && !runs.some(([start, stop]) => (
+    isSleevePixel(start, y, rows, sleeve) || isSleevePixel(stop - 1, y, rows, sleeve)
+  )));
+  return end < 0 ? rows.length : end;
 }
 
 /** Finds sleeves: fabric beside the body, down to the armpit or hanging apart from it. */
@@ -132,7 +141,8 @@ export function findSleeves(rows, { axis, width }) {
     const first = rows.findIndex((runs) => reachAt(runs) > half * SLEEVE_REACH);
     const below = rows.slice(first).findIndex((runs) => reachAt(runs) <= half * SLEEVE_REACH);
     if (first < 0 || below < 0) return [];
-    const sleeve = { side, armpit: first + below, edge: axis + side * half, axis };
+    const start = { side, armpit: first + below, edge: axis + side * half, axis };
+    const sleeve = { ...start, end: findSleeveEnd(rows, start) };
 
     const sum = { x: 0, y: 0, area: 0 };
     rows.forEach((runs, y) => {

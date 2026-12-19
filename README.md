@@ -7,6 +7,7 @@ Prototip de garderobă digitală pentru iPhone (aplicație web, fără server).
 - `assets/inspiration/`: capturi de inspirație
 - `DESIGN.md`: regulile de design (de adăugat)
 - `tools/serve.py`: serverul local
+- `tools/blender/`: formele hainelor și manechinul, făcute o singură dată pe Mac
 
 ## Rulare locală
 
@@ -30,3 +31,16 @@ python3 tools/stamp.py
 ```
 
 Actualizează versiunile fișierelor din `index.html`, ca telefonul să nu amestece cod vechi cu cod nou.
+
+## Forme de haine noi (opțional, doar pe Mac)
+
+Telefonul nu rulează Blender: primește doar imaginile gata făcute din `docs/drape/` și așază poza peste ele.
+
+```bash
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/make.py -- tshirt DOSAR
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/make.py -- jeans DOSAR
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/pack.py -- DOSAR docs
+```
+
+Colțurile tiparelor din
+`garments.py` și `trousers.py` trebuie să fie aceleași cu cele din `docs/js/landmarks.js`.

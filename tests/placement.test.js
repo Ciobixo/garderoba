@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORIES } from '../docs/js/categories.js';
 import {
-  addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, transformPlacement,
+  FIT_VERSION, addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, refreshPlacements, transformPlacement,
 } from '../docs/js/placement.js';
 
 const place = (itemId, category, aspect = 1) => createPlacement({ id: itemId, category }, aspect);
@@ -25,7 +25,17 @@ test('keeps every new garment fully on the canvas, whatever its shape', () => {
 
 test('puts a measured garment at its place on the mannequin', () => {
   const home = { x: 0.01, y: 0.3, width: 0.35 };
-  assert.deepEqual(createPlacement({ id: 'a', category: 'topuri' }, 1, home), { itemId: 'a', layer: 3, ...home });
+  assert.deepEqual(createPlacement({ id: 'a', category: 'topuri' }, 1, home), { itemId: 'a', layer: 3, fit: FIT_VERSION, ...home });
+});
+
+test('moves only garments saved with an older fitting to their new place', () => {
+  const home = { x: 0, y: 0.3, width: 0.3 };
+  const old = { itemId: 'old', layer: 3, x: 0.1, y: 0.5, width: 0.5 };
+  const current = { ...old, itemId: 'new', fit: FIT_VERSION };
+  const [moved, kept] = refreshPlacements([old, current], () => home);
+  assert.deepEqual(moved, { itemId: 'old', layer: 3, fit: FIT_VERSION, ...home });
+  assert.equal(kept, current);
+  assert.equal(refreshPlacements([old], () => null)[0].width, 0.5);
 });
 
 test('keeps the arms over trousers and inside tops', () => {

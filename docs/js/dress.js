@@ -1,4 +1,6 @@
+import { loadDrape, paintDrape } from './drape.js';
 import { FITS, fitScale, hugScale, sleeveRotation } from './fit.js';
+import { findShirt, findTrousers } from './landmarks.js';
 import { analyzePixels, fitWithin } from './pixels.js';
 import {
   centralRun, findFabricTop, findLegShifts, findSleeves, getRows, isSleevePixel, measureGarment, smooth,
@@ -150,24 +152,122 @@ function wrapGarment(fabric, category, measure, legs) {
   };
 }
 
-/**
- * Prepares a saved photo for the mannequin; the photo in the wardrobe stays untouched.
- * "home" is its natural place on the body, or null when the outline gives no measure.
- */
-export function dressGarment(image, category) {
-  const size = fitWithin(image.naturalWidth, image.naturalHeight, WORK_SIDE);
-  const { canvas: original, context } = createCanvas(size.width, size.height);
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(image, 0, 0, size.width, size.height);
+/** Cut-outs end in a pale halo: clears the pixels next to the transparent ones. */
+function trimEdge(image, reach) {
+  const { data, width, height } = image;
+  const isSolid = (x, y) => x >= 0 && y >= 0 && x < width && y < height && data[(y * width + x) * 4 + 3] > 250;
+  const trimmed = new Uint8ClampedArray(data);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const isInside = isSolid(x - reach, y) && isSolid(x + reach, y) && isSolid(x, y - reach) && isSolid(x, y + reach);
+      trimmed[(y * width + x) * 4 + 3] = isInside ? 255 : 0;
+    }
+  }
+  return { data: trimmed, width, height };
+}
 
-  const hook = findFabricTop(getRows(readPixels(original)), category);
-  const trimmed = copyArea(original, { x: 0, y: hook, width: size.width, height: size.height - hook });
+/** Median color of the fabric in the middle of the garment. */
+function findFabricColor({ data, width, height }) {
+  const channels = [[], [], []];
+  for (let y = Math.round(height * 0.4); y < height * 0.6; y += 3) {
+    for (let x = Math.round(width * 0.3); x < width * 0.7; x += 3) {
+      const i = (y * width + x) * 4;
+      if (data[i + 3] > 250) channels.forEach((values, c) => values.push(data[i + c]));
+    }
+  }
+  return channels.map((values) => values.toSorted((a, b) => a - b)[values.length >> 1] ?? 128);
+}
+
+/** Continues the fabric past its edges, so no background shows where the photo falls short. */
+function fillBackground(pixels, color) {
+  const { width, height } = pixels;
+  const fabric = toCanvas(trimEdge(pixels, 2));
+  const { canvas, context } = createCanvas(width, height);
+  context.fillStyle = `rgb(${color.join()})`;
+  context.fillRect(0, 0, width, height);
+  for (let size = 4; size < Math.max(width, height); size *= 2) {
+    const small = fitWithin(width, height, size);
+    const { canvas: blurred, context: draft } = createCanvas(small.width, small.height);
+    draft.drawImage(fabric, 0, 0, small.width, small.height);
+    context.drawImage(blurred, 0, 0, width, height);
+  }
+  context.drawImage(fabric, 0, 0);
+  return readPixels(canvas);
+}
+
+const DRAPES = Object.freeze({
+  topuri: { name: 'tshirt', find: (rows, measure) => findShirt(rows, measure) },
+  pantaloni: { name: 'jeans', find: (rows) => findTrousers(rows) },
+});
+// The shapes were rendered as seen on a canvas this tall.
+const DRAPE_CANVAS = Object.freeze({ width: 1080, height: 1440 });
+// Photo pixels kept for every rendered pixel.
+const DETAIL = 1.3;
+
+/** Puts the photo on the matching simulated garment; null when no shape matches. */
+async function drapeGarment(image, category, trimmed, hook, measure) {
+  const shape = DRAPES[category];
+  const corners = shape && measure && shape.find(getRows(readPixels(trimmed)), measure);
+  if (!corners) return null;
+  const drape = await loadDrape(shape.name);
+
+  // Draw the original again at the right size: sharper than the working copy.
+  const zoom = Math.min(DRAPE_CANVAS.height * DETAIL * corners.scale, image.naturalHeight / (trimmed.height + hook));
+  const { canvas, context } = createCanvas(Math.round(trimmed.width * zoom), Math.round(trimmed.height * zoom));
+  context.imageSmoothingQuality = 'high';
+  const fullHeight = (trimmed.height + hook) * zoom;
+  context.drawImage(image, 0, canvas.height - fullHeight, canvas.width, fullHeight);
+  const pixels = readPixels(canvas);
+  const inside = findFabricColor(pixels);
+  const painted = toCanvas(paintDrape(drape, fillBackground(pixels, inside), {
+    ...corners,
+    halves: corners.halves.map((pairs) => (
+      pairs.map(([pattern, photo]) => [pattern, photo.map((value) => value * zoom)])
+    )),
+    inside,
+  }));
+  const { bounds } = analyzePixels(readPixels(painted));
+  const picture = copyArea(painted, bounds);
+  return {
+    canvas: picture,
+    aspect: bounds.width / bounds.height,
+    home: {
+      x: (drape.x + bounds.x + bounds.width / 2 - DRAPE_CANVAS.width / 2) / DRAPE_CANVAS.height,
+      y: (drape.y + bounds.y + bounds.height / 2) / DRAPE_CANVAS.height,
+      width: bounds.width / DRAPE_CANVAS.height,
+    },
+  };
+}
+
+/** Fits the photo itself to the mannequin, for garments without a simulated shape. */
+function dressFlat(trimmed, category) {
   const legs = category === 'pantaloni' ? findLegShifts(getRows(readPixels(trimmed))) : null;
   const fabric = legs ? straightenLegs(trimmed, legs) : trimmed;
   const measure = measureGarment(getRows(readPixels(fabric)), category);
-
   const { canvas, home } = measure
     ? wrapGarment(fabric, category, legs ? { ...measure, axis: legs.axis } : measure, legs)
     : { canvas: fabric, home: null };
   return { canvas, home, aspect: canvas.width / canvas.height };
+}
+
+/**
+ * Prepares a saved photo for the mannequin; the photo in the wardrobe stays untouched.
+ * "home" is its natural place on the body, or null when the outline gives no measure.
+ */
+export async function dressGarment(image, category) {
+  const size = fitWithin(image.naturalWidth, image.naturalHeight, WORK_SIDE);
+  const { canvas: original, context } = createCanvas(size.width, size.height);
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, size.width, size.height);
+  const hook = findFabricTop(getRows(readPixels(original)), category);
+  const trimmed = copyArea(original, { x: 0, y: hook, width: size.width, height: size.height - hook });
+  const measure = measureGarment(getRows(readPixels(trimmed)), category);
+  try {
+    const draped = await drapeGarment(image, category, trimmed, hook, measure);
+    if (draped) return draped;
+  } catch (error) {
+    // The flat fitting still gives a usable picture, for example while offline.
+    console.error('The simulated garment could not be used', error);
+  }
+  return dressFlat(trimmed, category);
 }
