@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORIES } from '../docs/js/categories.js';
 import {
-  addPlacement, createPlacement, moveLayer, parseDraft, pickPlacement, transformPlacement,
+  addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, transformPlacement,
 } from '../docs/js/placement.js';
 
 const place = (itemId, category, aspect = 1) => createPlacement({ id: itemId, category }, aspect);
@@ -23,17 +23,16 @@ test('keeps every new garment fully on the canvas, whatever its shape', () => {
   }
 });
 
-test('fits a measured shirt to the mannequin and centers its body', () => {
-  const { x, y, width } = createPlacement({ id: 'a', category: 'topuri' }, 1, { axis: 0.55, width: 0.6 });
-  const bodyWidth = width * 0.6;
-  assert.ok(Math.abs(bodyWidth - 0.245) < 1e-9);
-  assert.ok(Math.abs(x + 0.05 * width) < 1e-9);
-  assert.ok(Math.abs(y - width / 2 - 0.163) < 1e-9);
+test('puts a measured garment at its place on the mannequin', () => {
+  const home = { x: 0.01, y: 0.3, width: 0.35 };
+  assert.deepEqual(createPlacement({ id: 'a', category: 'topuri' }, 1, home), { itemId: 'a', layer: 3, ...home });
 });
 
-test('keeps long trousers above the floor', () => {
-  const { y, width } = createPlacement({ id: 'a', category: 'pantaloni' }, 0.3, { axis: 0.5, width: 0.9 });
-  assert.ok(y + width / 0.3 / 2 <= 0.96);
+test('keeps the arms over trousers and inside tops', () => {
+  const all = ['incaltaminte', 'pantaloni', 'topuri', 'geci'].map((c) => place(c, c));
+  assert.equal(countBehindArms(all), 2);
+  assert.equal(countBehindArms(all.slice(0, 2)), 2);
+  assert.equal(countBehindArms([]), 0);
 });
 
 test('layers a jacket over a top even when the jacket was added first', () => {

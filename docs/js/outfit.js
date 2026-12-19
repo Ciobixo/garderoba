@@ -6,17 +6,18 @@ import { itemsInCategory } from './items.js';
 import { createOutfit, updateOutfit } from './outfits.js';
 import { createMask } from './masks.js';
 import {
-  addPlacement, createPlacement, moveLayer, parseDraft, pickPlacement, transformPlacement,
+  addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, transformPlacement,
 } from './placement.js';
 import { renderOutfitImage } from './render.js';
 import { confirmAction, describeItem, imageUrl, releaseImageUrl, reportError, showToast } from './ui.js';
 
-const DRAFT_KEY = 'outfit-draft-2';
+const DRAFT_KEY = 'outfit-draft-3';
 const MANNEQUIN_KEY = 'outfit-mannequin';
 const ALL = 'toate';
 
 const canvas = document.querySelector('#canvas');
 const layers = document.querySelector('#canvas-layers');
+const arms = document.querySelector('#mannequin-arms');
 const tray = document.querySelector('#tray-items');
 const filters = document.querySelector('#tray-filters');
 const mannequinButton = document.querySelector('#outfit-mannequin');
@@ -28,7 +29,7 @@ let activeFilter = ALL;
 let gestureStart = null;
 // The saved outfit being edited, or null for a new one.
 let editedOutfit = null;
-// Garments on the canvas: item id -> { element, picture, aspect, measure, isOpaque }.
+// Garments on the canvas: item id -> { element, picture, aspect, home, isOpaque }.
 const loaded = new Map();
 
 function readSetting(key) {
@@ -54,7 +55,8 @@ function drawPlacement({ itemId, x, y, width }, index) {
   element.style.width = `${width * clientHeight}px`;
   element.style.transform =
     `translate(${clientWidth / 2 + x * clientHeight}px, ${y * clientHeight}px) translate(-50%, -50%)`;
-  element.style.zIndex = index;
+  // Even numbers are garments; the arms take the odd number between them.
+  element.style.zIndex = index * 2;
   element.classList.toggle('is-selected', itemId === selectedId);
 }
 
@@ -71,6 +73,7 @@ function draw() {
     if (!element.isConnected) layers.append(element);
     drawPlacement(placement, index);
   });
+  arms.style.zIndex = countBehindArms(placements) * 2 - 1;
   for (const button of tray.children) {
     button.setAttribute('aria-pressed', String(placedIds.has(button.dataset.id)));
   }
@@ -91,14 +94,13 @@ async function createGarment(item) {
   const image = new Image();
   image.src = imageUrl(item);
   await image.decode();
-  const { canvas: picture, aspect, measure } = dressGarment(image, item.category);
+  const { canvas: picture, aspect, home } = dressGarment(image, item.category);
   picture.setAttribute('role', 'img');
   picture.setAttribute('aria-label', describeItem(item));
   const element = document.createElement('div');
   element.className = 'garment';
   element.append(picture);
-  const share = measure && { axis: measure.axis / picture.width, width: measure.width / picture.width };
-  return { element, picture, aspect, measure: share, isOpaque: createMask(picture) };
+  return { element, picture, aspect, home, isOpaque: createMask(picture) };
 }
 
 const isPlaced = (id) => placements.some(({ itemId }) => itemId === id);
@@ -117,7 +119,7 @@ async function toggleGarment(item) {
     // A double tap can finish loading twice.
     if (isPlaced(item.id)) return;
     loaded.set(item.id, garment);
-    update(addPlacement(placements, createPlacement(item, garment.aspect, garment.measure)), item.id);
+    update(addPlacement(placements, createPlacement(item, garment.aspect, garment.home)), item.id);
   } catch (error) {
     reportError('Nu am putut pune haina pe pânză. Încearcă din nou.', error);
   }
@@ -199,7 +201,7 @@ async function save(name) {
   const image = await renderOutfitImage(
     savedPlacements,
     loaded,
-    isMannequinVisible ? document.querySelector('#mannequin') : null,
+    isMannequinVisible ? { body: document.querySelector('#mannequin'), arms } : null,
   );
   const changes = { name, placements: savedPlacements, image };
   const outfit = previous ? updateOutfit(previous, changes) : createOutfit(changes);
@@ -234,6 +236,7 @@ function setUpSaving() {
 
 function showMannequin(isVisible) {
   document.querySelector('#mannequin').hidden = !isVisible;
+  arms.hidden = !isVisible;
   mannequinButton.setAttribute('aria-pressed', String(isVisible));
 }
 

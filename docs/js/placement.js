@@ -10,32 +10,24 @@ const DEFAULTS = Object.freeze({
   geci: { layer: 4, x: 0, y: 0.35, maxWidth: 0.46, maxHeight: 0.42 },
   accesorii: { layer: 5, x: 0.23, y: 0.45, maxWidth: 0.18, maxHeight: 0.18 },
 });
-// How measured clothes sit on mannequin.svg: "body" is the garment's body width on it,
-// "top" is where its upper edge goes.
-const FITS = Object.freeze({
-  topuri: { top: 0.163, body: 0.245, minHeight: 0.24, maxHeight: 0.42 },
-  geci: { top: 0.158, body: 0.265, minHeight: 0.3, maxHeight: 0.62 },
-  rochii: { top: 0.17, body: 0.2, minHeight: 0.4, maxHeight: 0.76 },
-  pantaloni: { top: 0.4, body: 0.2, minHeight: 0.16, maxHeight: 0.54 },
-});
 const MIN_WIDTH = 0.05;
 const MAX_WIDTH = 2;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
- * "aspect" is the image width divided by its height. "measure" holds the body width and
- * center line as shares of the image width; without it the garment fills a default box.
+ * "aspect" is the image width divided by its height. "home" is the garment's measured
+ * place on the mannequin; without it the garment fills a default box.
  */
-export function createPlacement({ id, category }, aspect, measure = null) {
+export function createPlacement({ id, category }, aspect, home = null) {
   const { layer, x, y, maxWidth, maxHeight } = DEFAULTS[category];
-  const fit = FITS[category];
-  if (!fit || !measure) {
-    return { itemId: id, layer, x, y, width: Math.min(maxWidth, maxHeight * aspect) };
-  }
-  const height = clamp(fit.body / measure.width / aspect, fit.minHeight, fit.maxHeight);
-  const width = height * aspect;
-  return { itemId: id, layer, x: (0.5 - measure.axis) * width, y: fit.top + height / 2, width };
+  return { itemId: id, layer, ...(home ?? { x, y, width: Math.min(maxWidth, maxHeight * aspect) }) };
+}
+
+/** The arms hang in front of trousers and shoes, but inside tops, dresses and jackets. */
+export function countBehindArms(placements) {
+  const firstOver = placements.findIndex(({ layer }) => layer >= DEFAULTS.rochii.layer);
+  return firstOver < 0 ? placements.length : firstOver;
 }
 
 /** The array order is the drawing order: the last garment is in front. */

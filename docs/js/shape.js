@@ -11,7 +11,7 @@ const LEG_START_RANGE = [0.15, 0.75];
 const MIN_LEG_SHARE = 0.12;
 const SMOOTHING_SHARE = 0.03;
 // Space left between straightened legs at the hem, as a share of the garment width.
-const HEM_GAP = 0.15;
+const HEM_GAP = 0.1;
 
 export function getRows({ data, width, height }) {
   return Array.from({ length: height }, (_, y) => {
@@ -52,7 +52,7 @@ export function findFabricTop(rows, category) {
   return top > 0 && top <= rows.length * MAX_HOOK_HEIGHT ? top : 0;
 }
 
-function smooth(values, reach) {
+export function smooth(values, reach) {
   return values.map((_, index) => {
     const near = values.slice(Math.max(0, index - reach), index + reach + 1);
     return near.reduce((sum, value) => sum + value, 0) / near.length;
@@ -98,6 +98,61 @@ export function findLegShifts(rows) {
     };
   });
   return { start, axis, shifts };
+}
+
+export function centralRun(runs, axis) {
+  return runs.find(([start, end]) => start <= axis && end > axis) ?? null;
+}
+
+// A sleeve starts where the fabric reaches this much past the side of the body.
+const SLEEVE_REACH = 1.12;
+const MIN_SLEEVE_AREA = 0.02;
+
+/** Tells whether a pixel belongs to the sleeve on one side (-1 left, 1 right). */
+export function isSleevePixel(x, y, rows, { side, armpit, edge, axis }) {
+  const isPastEdge = (x + 0.5 - edge) * side > 0;
+  if (y < armpit) return isPastEdge;
+  const body = centralRun(rows[y], axis);
+  const bodyEnd = body && (side < 0 ? body[0] : body[1]);
+  // Where the sleeve touches the body again, fall back to the usual body width.
+  const isMerged = !body || Math.abs(bodyEnd - axis) > Math.abs(edge - axis) * SLEEVE_REACH;
+  if (isMerged) return isPastEdge;
+  return side < 0 ? x < bodyEnd : x >= bodyEnd;
+}
+
+/** Finds sleeves: fabric beside the body, down to the armpit or hanging apart from it. */
+export function findSleeves(rows, { axis, width }) {
+  const half = width / 2;
+  return [-1, 1].flatMap((side) => {
+    const reachAt = (runs) => {
+      const run = centralRun(runs, axis);
+      if (!run) return 0;
+      return side < 0 ? axis - run[0] : run[1] - axis;
+    };
+    const first = rows.findIndex((runs) => reachAt(runs) > half * SLEEVE_REACH);
+    const below = rows.slice(first).findIndex((runs) => reachAt(runs) <= half * SLEEVE_REACH);
+    if (first < 0 || below < 0) return [];
+    const sleeve = { side, armpit: first + below, edge: axis + side * half, axis };
+
+    const sum = { x: 0, y: 0, area: 0 };
+    rows.forEach((runs, y) => {
+      for (const [start, end] of runs) {
+        for (let x = start; x < end; x += 1) {
+          if (!isSleevePixel(x, y, rows, sleeve)) continue;
+          sum.x += x;
+          sum.y += y;
+          sum.area += 1;
+        }
+      }
+    });
+    if (sum.area < width * rows.length * MIN_SLEEVE_AREA) return [];
+    const pivotY = rows.findIndex((runs) => runs.some(([start, end]) => start <= sleeve.edge && end >= sleeve.edge));
+    return [{
+      ...sleeve,
+      pivot: { x: sleeve.edge, y: Math.max(0, pivotY) },
+      center: { x: sum.x / sum.area, y: sum.y / sum.area },
+    }];
+  });
 }
 
 /** Center line and body width in pixels, or null when the outline says nothing useful. */
