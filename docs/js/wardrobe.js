@@ -1,7 +1,7 @@
 import { CATEGORIES, categoryName } from './categories.js';
 import { findAllItems } from './db.js';
-import { COLORS, itemsInCategory } from './items.js';
-import { imageUrl } from './ui.js';
+import { itemsInCategory } from './items.js';
+import { describeItem, imageUrl } from './ui.js';
 
 function createLink(category, className) {
   const link = document.createElement('a');
@@ -39,13 +39,6 @@ function renderTabs(activeId) {
   tabBar.scrollLeft = activeTab.offsetLeft - (tabBar.clientWidth - activeTab.offsetWidth) / 2;
 }
 
-function describe(item) {
-  const color = COLORS.find(({ id }) => id === item.color)?.name;
-  return [categoryName(item.category), color, item.notes, item.favorite && 'favorit']
-    .filter(Boolean)
-    .join(', ');
-}
-
 function createItemCard(item) {
   const card = document.createElement('a');
   card.href = `#/haina/${item.id}`;
@@ -53,7 +46,7 @@ function createItemCard(item) {
   card.classList.toggle('is-favorite', item.favorite);
   const image = document.createElement('img');
   image.src = imageUrl(item);
-  image.alt = describe(item);
+  image.alt = describeItem(item);
   image.decoding = 'async';
   card.append(image);
   return card;

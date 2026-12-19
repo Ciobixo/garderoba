@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="css/app.css?v=df4a12da">
   <link rel="stylesheet" href="css/wardrobe.css?v=4c950f6e">
   <link rel="stylesheet" href="css/items.css?v=9c5dae5f">
-  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=521f85e4", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5fe824c3", "./js/detail.js": "./js/detail.js?v=da5f20cd", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/route.js": "./js/route.js?v=79b7ea2b", "./js/ui.js": "./js/ui.js?v=a040768b", "./js/wardrobe.js": "./js/wardrobe.js?v=95b6e358"}}</script>
+  <link rel="stylesheet" href="css/outfit.css?v=2d5f018f">
+  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=88e8749c", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5fe824c3", "./js/detail.js": "./js/detail.js?v=d6d60a0c", "./js/gestures.js": "./js/gestures.js?v=00e315b6", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/masks.js": "./js/masks.js?v=a0a15745", "./js/outfit.js": "./js/outfit.js?v=cfa8fd49", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/placement.js": "./js/placement.js?v=85b2d8c4", "./js/route.js": "./js/route.js?v=79b7ea2b", "./js/ui.js": "./js/ui.js?v=abbf1e26", "./js/wardrobe.js": "./js/wardrobe.js?v=bfd52cb3"}}</script>
 </head>
 <body>
   <main>
@@ -83,12 +84,32 @@
       </form>
     </section>
 
-    <section data-view="tinuta" class="screen" hidden>
-      <h1 tabindex="-1">Ținută nouă</h1>
-      <div class="empty">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"/></svg>
-        <h2>Pânza te așteaptă</h2>
-        <p>Aici vei combina hainele din dulap.</p>
+    <section data-view="tinuta" class="screen outfit" hidden>
+      <div class="outfit-bar">
+        <div id="outfit-header">
+          <h1 tabindex="-1">Ținută nouă</h1>
+          <button type="button" id="outfit-silhouette" class="chip" aria-pressed="true">Siluetă</button>
+          <button type="button" id="outfit-clear" class="chip">Golește</button>
+        </div>
+        <div id="layer-tools" hidden>
+          <button type="button" id="layer-front" class="chip">În față</button>
+          <button type="button" id="layer-back" class="chip">În spate</button>
+          <button type="button" id="layer-remove" class="chip">Scoate</button>
+        </div>
+      </div>
+      <div id="canvas" class="canvas">
+        <img id="silhouette" class="silhouette" src="images/silhouette.svg" alt="" draggable="false">
+        <div id="canvas-layers"></div>
+        <p id="canvas-hint" class="canvas-hint" hidden>Atinge o haină de mai jos</p>
+        <div id="canvas-empty" class="canvas-empty" hidden>
+          <h2>Dulapul e gol</h2>
+          <p>Adaugă câteva haine, apoi combină-le aici.</p>
+          <a class="button button-main" href="#/adauga">Adaugă o haină</a>
+        </div>
+      </div>
+      <div id="tray" hidden>
+        <div id="tray-filters" class="tray-filters" role="group" aria-label="Categorii"></div>
+        <div id="tray-items" class="tray-items" role="group" aria-label="Haine"></div>
       </div>
     </section>
 
@@ -121,12 +142,12 @@
     <a href="#/setari" data-nav="setari"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings"/></svg>Setări</a>
   </nav>
 
-  <dialog id="delete-dialog" aria-labelledby="delete-title">
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
     <form method="dialog">
-      <h2 id="delete-title">Ștergi haina?</h2>
-      <p>Nu o vei mai putea recupera.</p>
-      <button value="delete" class="button button-main">Șterge</button>
-      <button value="cancel" class="button" autofocus>Păstrează</button>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <button id="confirm-yes" value="yes" class="button button-main"></button>
+      <button value="cancel" class="button" autofocus>Renunță</button>
     </form>
   </dialog>
 
@@ -146,6 +167,6 @@
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="9" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="5" rx="1.500"/><rect x="4" y="16" width="6.500" height="4" rx="1.500"/><rect x="13.500" y="12" width="6.500" height="8" rx="1.500"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></symbol>
   </svg>
-  <script type="module" src="js/app.js?v=521f85e4"></script>
+  <script type="module" src="js/app.js?v=88e8749c"></script>
 </body>
 </html>

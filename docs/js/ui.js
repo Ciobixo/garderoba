@@ -1,4 +1,4 @@
-import { CATEGORIES } from './categories.js';
+import { CATEGORIES, categoryName } from './categories.js';
 import { COLORS } from './items.js';
 
 const TOAST_MS = 3500;
@@ -17,6 +17,26 @@ export function reportError(message, error) {
   console.error(message, error);
   const isFull = error?.name === 'QuotaExceededError';
   showToast(isFull ? 'Telefonul nu mai are spațiu. Eliberează puțin și încearcă din nou.' : message);
+}
+
+export function describeItem(item) {
+  const color = COLORS.find(({ id }) => id === item.color)?.name;
+  return [categoryName(item.category), color, item.notes, item.favorite && 'favorit']
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** Asks before something that cannot be undone. Resolves to true only on an explicit yes. */
+export function confirmAction({ title, text, action }) {
+  const dialog = document.querySelector('#confirm-dialog');
+  document.querySelector('#confirm-title').textContent = title;
+  document.querySelector('#confirm-text').textContent = text;
+  document.querySelector('#confirm-yes').textContent = action;
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+  });
 }
 
 const imageUrls = new Map();
@@ -53,10 +73,21 @@ export function renderCategoryChoices(container, group, selectedId) {
   }));
 }
 
+/** Colors are optional, so tapping the chosen one again clears it. */
 export function renderColorChoices(container, group, selectedId) {
+  let chosenId = selectedId;
   container.replaceChildren(...COLORS.map(({ id, name, value }) => {
     const { label, input } = createChoice({ group, id, checked: id === selectedId, className: 'swatch' });
     input.setAttribute('aria-label', name);
+    input.addEventListener('click', () => {
+      if (chosenId !== id) {
+        chosenId = id;
+        return;
+      }
+      chosenId = null;
+      input.checked = false;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     const dot = document.createElement('span');
     dot.style.background = value;
     label.append(dot);

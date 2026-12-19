@@ -2,12 +2,11 @@ import { categoryName } from './categories.js';
 import { deleteItem, findItem, saveItem } from './db.js';
 import { updateItem } from './items.js';
 import {
-  imageUrl, releaseImageUrl, renderCategoryChoices, renderColorChoices, reportError, showToast,
+  confirmAction, imageUrl, releaseImageUrl, renderCategoryChoices, renderColorChoices, reportError, showToast,
 } from './ui.js';
 
 const form = document.querySelector('#detail-form');
 const favoriteButton = document.querySelector('#detail-favorite');
-const deleteDialog = document.querySelector('#delete-dialog');
 
 let current = null;
 
@@ -51,8 +50,14 @@ async function change(changes) {
   }
 }
 
-async function confirmDelete() {
+async function askAndDelete() {
   const { id, category } = current;
+  const isConfirmed = await confirmAction({
+    title: 'Ștergi haina?',
+    text: 'Nu o vei mai putea recupera.',
+    action: 'Șterge',
+  });
+  if (!isConfirmed) return;
   try {
     await deleteItem(id);
     releaseImageUrl(id);
@@ -66,13 +71,10 @@ async function confirmDelete() {
 
 export function setUpDetail() {
   form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('change', ({ target }) => change({ [target.name]: target.value }));
+  form.addEventListener('change', ({ target }) => {
+    const isCleared = target.type === 'radio' && !target.checked;
+    change({ [target.name]: isCleared ? null : target.value });
+  });
   favoriteButton.addEventListener('click', () => change({ favorite: !current.favorite }));
-  document.querySelector('#detail-delete').addEventListener('click', () => {
-    deleteDialog.returnValue = '';
-    deleteDialog.showModal();
-  });
-  deleteDialog.addEventListener('close', () => {
-    if (deleteDialog.returnValue === 'delete') confirmDelete();
-  });
+  document.querySelector('#detail-delete').addEventListener('click', askAndDelete);
 }
