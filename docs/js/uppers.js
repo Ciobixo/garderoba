@@ -61,7 +61,7 @@ function pairSleeve(rows, { side }, { shoulder, armpit, out, inner }, seam, end,
 }
 
 /** Middle of the collar; a garment photographed at an angle has it away from the body's middle. */
-function findNeckAxis(rows) {
+export function findNeckAxis(rows) {
   const top = rows.slice(0, Math.max(1, Math.round(rows.length * COLLAR.share))).filter((runs) => runs.length);
   const middles = top.map((runs) => mean(runs[0][0], runs.at(-1)[1]));
   return middles.reduce((sum, value) => sum + value, 0) / middles.length;

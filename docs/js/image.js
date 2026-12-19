@@ -26,7 +26,7 @@ async function loadImage(blob) {
   }
 }
 
-function toBlob(canvas, type) {
+export function toBlob(canvas, type) {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error('The image could not be encoded'))),

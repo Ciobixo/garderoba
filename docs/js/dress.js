@@ -143,17 +143,23 @@ function dressFlat(trimmed, category) {
   return { canvas, home, aspect: canvas.width / canvas.height };
 }
 
-/**
- * Prepares a saved photo for the mannequin; the photo in the wardrobe stays untouched.
- * "home" is its natural place on the body, or null when the outline gives no measure.
- */
-export async function dressGarment(image, category) {
+/** The photo at working size without the hook of a hanger above it; "hook" is the height cut off. */
+export function trimGarment(image, category) {
   const size = fitWithin(image.naturalWidth, image.naturalHeight, WORK_SIDE);
   const { canvas: original, context } = createCanvas(size.width, size.height);
   context.imageSmoothingQuality = 'high';
   context.drawImage(image, 0, 0, size.width, size.height);
   const hook = findFabricTop(getRows(readPixels(original)), category);
   const trimmed = copyArea(original, { x: 0, y: hook, width: size.width, height: size.height - hook });
+  return { original, trimmed, hook };
+}
+
+/**
+ * Prepares a saved photo for the mannequin; the photo in the wardrobe stays untouched.
+ * "home" is its natural place on the body, or null when the outline gives no measure.
+ */
+export async function dressGarment(image, category) {
+  const { original, trimmed, hook } = trimGarment(image, category);
   if (category === 'incaltaminte') return pairShoe(original) ?? dressFlat(original, category);
   try {
     const shaped = await shapeGarment(image, category, trimmed, hook);

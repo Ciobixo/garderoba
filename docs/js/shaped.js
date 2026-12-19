@@ -7,7 +7,7 @@ import { getRows, measureGarment } from './shape.js';
 import { findJacket, findSweater } from './uppers.js';
 
 /** Cut-outs end in a pale halo: clears the pixels next to the transparent ones. */
-function trimEdge(image, reach) {
+export function trimEdge(image, reach) {
   const { data, width, height } = image;
   const isSolid = (x, y) => x >= 0 && y >= 0 && x < width && y < height && data[(y * width + x) * 4 + 3] > 250;
   const trimmed = new Uint8ClampedArray(data);
@@ -70,7 +70,10 @@ const HALO = 4;
 // Photo pixels kept for every rendered pixel.
 const DETAIL = 1.3;
 
-/** Puts the photo on the matching simulated garment; null when no shape matches. */
+/**
+ * Puts the photo on the matching simulated garment; null when no shape matches.
+ * "opening" is the hole left for the neck and the color behind it, if the shape has one.
+ */
 export async function shapeGarment(image, category, trimmed, hook) {
   const shape = findShape(getRows(readPixels(trimmed)), category);
   if (!shape) return null;
@@ -101,6 +104,7 @@ export async function shapeGarment(image, category, trimmed, hook) {
   return {
     canvas: picture,
     aspect: bounds.width / bounds.height,
+    opening: corners.neckline ? { ...corners.neckline, color: inside } : null,
     home: {
       x: (drape.x + bounds.x + bounds.width / 2 - DRAPE_CANVAS.width / 2) / DRAPE_CANVAS.height,
       y: (drape.y + bounds.y + bounds.height / 2) / DRAPE_CANVAS.height,

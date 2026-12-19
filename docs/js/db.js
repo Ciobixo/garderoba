@@ -1,10 +1,12 @@
 const DB_NAME = 'garderoba';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const ITEMS = 'items';
 const OUTFITS = 'outfits';
 const NOTES = 'notes';
 // One record per day the app was opened: { id: '2026-12-20' }.
 const DAYS = 'days';
+// Wardrobe pictures made from the photos; they can always be made again.
+const PICTURES = 'pictures';
 
 let connection = null;
 
@@ -13,7 +15,7 @@ function openDb() {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       // Only ever add stores here: existing clothes must survive every update.
-      for (const name of [ITEMS, OUTFITS, NOTES, DAYS]) {
+      for (const name of [ITEMS, OUTFITS, NOTES, DAYS, PICTURES]) {
         if (!request.result.objectStoreNames.contains(name)) {
           request.result.createObjectStore(name, { keyPath: 'id' });
         }
@@ -53,7 +55,13 @@ async function run(storeName, mode, action) {
 export const findAllItems = () => run(ITEMS, 'readonly', (store) => store.getAll());
 export const findItem = (id) => run(ITEMS, 'readonly', (store) => store.get(id));
 export const saveItem = (item) => run(ITEMS, 'readwrite', (store) => store.put(item));
-export const deleteItem = (id) => run(ITEMS, 'readwrite', (store) => store.delete(id));
+export async function deleteItem(id) {
+  await run(ITEMS, 'readwrite', (store) => store.delete(id));
+  await run(PICTURES, 'readwrite', (store) => store.delete(id));
+}
+
+export const findPicture = (id) => run(PICTURES, 'readonly', (store) => store.get(id));
+export const savePicture = (picture) => run(PICTURES, 'readwrite', (store) => store.put(picture));
 
 export const findAllOutfits = () => run(OUTFITS, 'readonly', (store) => store.getAll());
 export const findOutfit = (id) => run(OUTFITS, 'readonly', (store) => store.get(id));

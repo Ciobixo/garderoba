@@ -8,6 +8,7 @@ import { createMask } from './masks.js';
 import {
   addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, refreshPlacements, transformPlacement,
 } from './placement.js';
+import { showPictures } from './pictures.js';
 import { renderOutfitImage } from './render.js';
 import { readSetting, writeSetting } from './settings.js';
 import { confirmAction, describeItem, imageUrl, releaseImageUrl, reportError, showToast } from './ui.js';
@@ -115,7 +116,6 @@ function createTrayButton(item) {
   button.className = 'tray-item';
   button.dataset.id = item.id;
   const image = document.createElement('img');
-  image.src = imageUrl(item);
   image.alt = describeItem(item);
   image.draggable = false;
   button.append(image);
@@ -144,7 +144,14 @@ function renderTray() {
   if (!groups.some(({ id }) => id === activeFilter)) activeFilter = ALL;
   const shown = groups.filter(({ id }) => activeFilter === ALL || id === activeFilter);
   filters.replaceChildren(...[{ id: ALL, name: 'Toate' }, ...groups].map(createFilter));
-  tray.replaceChildren(...shown.flatMap((group) => group.items).map(createTrayButton));
+  const shownItems = shown.flatMap((group) => group.items);
+  const buttons = shownItems.map(createTrayButton);
+  tray.replaceChildren(...buttons);
+  const [first] = buttons;
+  showPictures(
+    shownItems.map((item, index) => [item, buttons[index].querySelector('img')]),
+    () => first.isConnected && !first.closest('.screen').hidden,
+  );
   tray.scrollLeft = 0;
   document.querySelector('#tray').hidden = items.length === 0;
   document.querySelector('#canvas-empty').hidden = items.length > 0;

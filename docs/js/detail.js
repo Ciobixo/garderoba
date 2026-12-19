@@ -1,6 +1,7 @@
 import { categoryName } from './categories.js';
 import { deleteItem, findItem, saveItem } from './db.js';
 import { updateItem } from './items.js';
+import { releasePicture } from './pictures.js';
 import {
   confirmAction, imageUrl, releaseImageUrl, renderCategoryChoices, renderColorChoices, reportError, showToast,
 } from './ui.js';
@@ -61,6 +62,7 @@ async function askAndDelete() {
   try {
     await deleteItem(id);
     releaseImageUrl(id);
+    releasePicture(id);
     current = null;
     showToast('Haina a fost ștearsă');
     window.location.replace(`#/dulap/${category}`);

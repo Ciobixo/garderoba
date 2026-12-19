@@ -1,0 +1,82 @@
+/* One compartment of the wardrobe per row, with two garments on its rail.
+   Sizes follow the picture width "w", like the hook drawn in hanging.js. */
+.rack {
+  --w: calc((min(100vw, 480px) - 40px - 20px) / 2);
+  display: grid;
+  grid-template-columns: repeat(2, var(--w));
+  justify-content: center;
+  row-gap: 14px;
+  margin-top: 18px;
+  padding-bottom: 72px;
+  isolation: isolate;
+}
+
+.hanging {
+  position: relative;
+  display: block;
+  padding: 10px 0 12px;
+  aspect-ratio: var(--shape);
+  box-sizing: content-box;
+  width: var(--w);
+}
+/* Width / height of the pictures, so nothing moves while they load. */
+.rack[data-category="topuri"] { --shape: 480 / 613; }
+.rack[data-category="geci"] { --shape: 480 / 674; }
+.rack[data-category="rochii"] { --shape: 480 / 917; }
+.rack[data-category="pantaloni"] { --shape: 480 / 938; }
+.rack.is-shelf { --shape: 480 / 355; }
+
+/* The first garment of every row draws the compartment and the rail behind both. */
+.hanging:nth-child(odd)::before, .hanging:nth-child(odd)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -10px;
+  width: calc(2 * var(--w) + 20px);
+}
+.hanging:nth-child(odd)::before {
+  inset-block: 0;
+  border-radius: 20px;
+  background: linear-gradient(#EBD5D0, #F9ECE8 22%, #F5E3DF);
+  box-shadow: inset 0 0 0 5px #EAD0CB, inset 0 14px 16px -8px rgba(59, 42, 46, .16), var(--shadow);
+}
+.hanging:nth-child(odd)::after {
+  top: calc(10px + var(--w) * .0395);
+  height: 7px;
+  border-radius: 0;
+  margin-left: 5px;
+  width: calc(2 * var(--w) + 10px);
+  background: linear-gradient(#E6C7A3, #C99F74 45%, #A97B55);
+  box-shadow: 0 4px 6px rgba(59, 42, 46, .18);
+}
+.rack.is-shelf .hanging { padding: 14px 0 22px; }
+.rack.is-shelf .hanging:nth-child(odd)::after {
+  top: auto;
+  bottom: 5px;
+  height: 20px;
+  border-radius: 0 0 15px 15px;
+  background: linear-gradient(#EBD0CA, #C9A19D);
+  box-shadow: 0 -2px 4px rgba(59, 42, 46, .08);
+}
+
+.hanging img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* Around the rail. */
+  transform-origin: 50% 5%;
+  -webkit-touch-callout: none;
+}
+.hanging.is-ready img { opacity: 1; animation: hang-in .7s ease-out; }
+.rack.is-shelf .hanging.is-ready img { animation: none; transition: opacity .2s; }
+.hanging:active img { transform: rotate(2deg); transition: transform .15s; }
+.rack.is-shelf .hanging:active img { transform: scale(.97); }
+@keyframes hang-in {
+  from { opacity: 0; transform: rotate(-4deg); }
+  45% { opacity: 1; transform: rotate(2.5deg); }
+  75% { transform: rotate(-1deg); }
+}
+
+.favorite-mark { position: absolute; right: 8px; bottom: 14px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .9); color: var(--accent); }
+.favorite-mark svg { width: 16px; height: 16px; fill: currentColor; }

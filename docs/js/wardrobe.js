@@ -1,7 +1,10 @@
 import { CATEGORIES, categoryName } from './categories.js';
 import { findAllItems } from './db.js';
 import { itemsInCategory } from './items.js';
-import { describeItem, imageUrl } from './ui.js';
+import { showPictures } from './pictures.js';
+import { describeItem } from './ui.js';
+
+const SHELF_CATEGORIES = ['incaltaminte', 'accesorii'];
 
 function createLink(category, className) {
   const link = document.createElement('a');
@@ -42,13 +45,13 @@ function renderTabs(activeId) {
 function createItemCard(item) {
   const card = document.createElement('a');
   card.href = `#/haina/${item.id}`;
-  card.className = 'item-card';
-  card.classList.toggle('is-favorite', item.favorite);
+  card.className = 'hanging';
   const image = document.createElement('img');
-  image.src = imageUrl(item);
   image.alt = describeItem(item);
-  image.decoding = 'async';
+  // The garment swings into place once its picture is ready.
+  image.addEventListener('load', () => card.classList.add('is-ready'), { once: true });
   card.append(image);
+  if (item.favorite) card.append(document.querySelector('#favorite-mark').content.cloneNode(true));
   return card;
 }
 
@@ -63,6 +66,10 @@ export async function renderCategory(categoryId, isCurrent) {
 
   const items = itemsInCategory(await findAllItems(), categoryId);
   if (!isCurrent()) return;
-  grid.replaceChildren(...items.map(createItemCard));
+  const cards = items.map(createItemCard);
+  grid.dataset.category = categoryId;
+  grid.classList.toggle('is-shelf', SHELF_CATEGORIES.includes(categoryId));
+  grid.replaceChildren(...cards);
   empty.hidden = items.length > 0;
+  showPictures(items.map((item, index) => [item, cards[index].querySelector('img')]), isCurrent);
 }

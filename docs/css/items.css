@@ -54,21 +54,8 @@
 [data-view="dulap"] .add-link, [data-view="categorie"] .add-link { display: grid; }
 [data-view="adauga"] .nav { display: none; }
 
-/* Clothes grid */
+/* Saved outfits */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; padding-bottom: 64px; }
-
-.item-card {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  padding: 12px;
-  border-radius: 20px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  transition: transform .15s;
-}
-.item-card:active { transform: scale(.97); }
-.item-card img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
-.item-card.is-favorite::after { content: '♥\FE0E'; position: absolute; top: 8px; right: 14px; color: var(--accent); font-size: 20px; }
 
 /* Add screen */
 .picker { display: grid; gap: 12px; margin-top: 20px; text-align: center; }
