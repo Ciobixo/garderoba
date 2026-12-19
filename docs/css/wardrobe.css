@@ -1,0 +1,116 @@
+/* Home screen: the wardrobe fits between the title and the bottom bar.
+   The minimum height keeps every zone at least 44px tall on an iPhone 15 Pro in Safari. */
+.home { display: flex; flex-direction: column; gap: 12px; height: max(100dvh, 640px); }
+.home h1 { text-align: center; }
+.stage { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+
+.wardrobe {
+  position: relative;
+  width: min(100cqw, 56.25cqh);
+  aspect-ratio: 9 / 16;
+}
+body:has(#intro) .wardrobe { animation: wardrobe-in 1.300s .3s cubic-bezier(.2, .7, .2, 1) backwards; }
+.wardrobe img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgba(59, 42, 46, .12)); }
+
+.zone {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  border-radius: 10px;
+  transition: background-color .25s, box-shadow .25s;
+}
+.zone:active { background: rgba(255, 255, 255, .42); box-shadow: 0 0 22px 4px rgba(255, 255, 255, .85); }
+
+.zone-label {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .9);
+  box-shadow: 0 2px 8px rgba(59, 42, 46, .12);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform .15s;
+}
+.zone:active .zone-label { transform: scale(.97); }
+
+/* Opening doors. CSS alone ends and hides it, so it can never block the app. */
+.intro {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1400px;
+  animation: intro-end .01s 1.600s forwards;
+}
+
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.200%;
+  background: linear-gradient(90deg, #E2C3BF, #F0DAD6 50%, #E4C8C4);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.door::before {
+  content: '';
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 28px);
+  border: 2px solid #D2AAA6;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 6px #F3E0DC, inset 0 0 0 7px #D9B6B2;
+}
+.door::after {
+  content: '';
+  position: absolute;
+  top: 56%;
+  width: 7px;
+  height: 92px;
+  border-radius: 4px;
+  background: linear-gradient(#D9B48F, #A97B55);
+  box-shadow: 0 4px 8px rgba(59, 42, 46, .25);
+}
+.door-left { left: 0; transform-origin: left; border-right: 1px solid #C99F9B; animation: open-left 1.100s .45s cubic-bezier(.6, .05, .3, 1) forwards; }
+.door-right { right: 0; transform-origin: right; animation: open-right 1.100s .45s cubic-bezier(.6, .05, .3, 1) forwards; }
+.door-left::after { right: 8px; }
+.door-right::after { left: 8px; }
+
+.intro-title {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  translate: -50%;
+  padding: 10px 28px 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 40px/1.15 var(--serif);
+  box-shadow: var(--shadow);
+  animation: fade-out .3s .4s forwards;
+}
+.intro-skip {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 40px);
+  left: 50%;
+  translate: -50%;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .85);
+  color: var(--text);
+  font: 500 14px var(--sans);
+  animation: fade-out .3s 1.100s forwards;
+}
+
+@keyframes wardrobe-in { from { transform: scale(.92); } }
+@keyframes open-left { to { transform: rotateY(-100deg); } }
+@keyframes open-right { to { transform: rotateY(100deg); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes intro-end { to { visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+}

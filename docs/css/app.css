@@ -1,9 +1,117 @@
-/* Placeholder styles only. The real look comes from DESIGN.md in step 1. */
-body {
-  margin: 0;
-  font: 18px/1.5 system-ui, sans-serif;
+/* Tokens come from DESIGN.md. */
+:root {
+  --bg: #FAF3F1;
+  --card: #FFFFFF;
+  --soft: #EBD3D2;
+  --accent: #9B5163;
+  --text: #3B2A2E;
+  --muted: #745A60;
+  --shadow: 0 8px 24px rgba(59, 42, 46, .08);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --nav-height: 64px;
+  --nav-bottom: max(12px, calc(env(safe-area-inset-bottom) - 8px));
+  --nav-space: calc(var(--nav-height) + var(--nav-bottom) + 12px);
 }
 
-main {
-  padding: calc(env(safe-area-inset-top) + 32px) 24px calc(env(safe-area-inset-bottom) + 32px);
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 16px/1.5 var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 1.15; }
+h1 { font-size: 34px; outline: none; }
+h2 { font-size: 26px; }
+p { margin: 0; color: var(--muted); }
+a { color: inherit; text-decoration: none; }
+a, button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+svg { fill: none; stroke: currentColor; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
+
+section {
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 20px) 20px var(--nav-space);
+}
+
+/* Category screen */
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px 0 0 -6px; color: var(--muted); }
+.back svg { width: 20px; height: 20px; }
+
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin: 12px -20px 0;
+  padding: 4px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  flex: none;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  transition: transform .15s;
+}
+.tab:active { transform: scale(.97); }
+.tab[aria-current] { background: var(--accent); color: #fff; }
+
+.empty { display: grid; justify-items: center; gap: 8px; padding: 18vh 12px 0; text-align: center; }
+.empty svg { width: 72px; height: 72px; padding: 20px; margin-bottom: 8px; border-radius: 50%; background: var(--soft); color: var(--accent); }
+
+.card { display: grid; gap: 8px; margin-top: 24px; padding: 20px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+
+/* Bottom bar */
+.nav {
+  position: fixed;
+  z-index: 10;
+  right: 12px;
+  bottom: var(--nav-bottom);
+  left: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 480px;
+  height: var(--nav-height);
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.400);
+  backdrop-filter: blur(20px) saturate(1.400);
+  box-shadow: var(--shadow);
+}
+
+.nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: transform .15s, background-color .2s;
+}
+.nav a:active { transform: scale(.97); }
+.nav a[aria-current] { background: var(--soft); color: #7E3D4F; font-weight: 500; }
+.nav svg { width: 24px; height: 24px; }
+
+/* Screen changes: plain CSS, because View Transitions delayed taps by up to 0.9s in testing. */
+section { animation: screen-in .26s ease-out; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

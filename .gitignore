@@ -1,3 +1,7 @@
 .DS_Store
 # Personal brief: kept out of the public repository.
 PROTOTIP-garderoba.md
+
+# Third-party screenshots: kept local only.
+assets/inspiration/*
+!assets/inspiration/.gitkeep

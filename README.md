@@ -16,3 +16,9 @@ python3 tools/serve.py
 
 Pe Mac: <http://localhost:8780>. Pe iPhone, în aceeași rețea Wi-Fi: `http://<IP-ul Mac-ului>:8780`
 (IP-ul îl afli cu `ipconfig getifaddr en0`).
+
+## Teste
+
+```bash
+node --test "tests/*.test.js"
+```
