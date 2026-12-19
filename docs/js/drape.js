@@ -13,7 +13,7 @@ const INSIDE_LIGHT = 0.7;
 // Sleeves lie beside the body on the pattern, past this distance from the middle.
 const SLEEVE_FROM = 0.2;
 // The photo itself ends the collar, up to this distance from the middle; shoulders are smooth.
-const COLLAR_HALF = [0.046, 0.058];
+const COLLAR_HALF = [0.046, 0.049];
 // How much lower a curved hem hangs in the middle than at the sides.
 const HEM_SAG = 0.007;
 const BODY_HALF = 0.134;

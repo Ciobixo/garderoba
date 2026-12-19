@@ -3,11 +3,12 @@
 import { createCanvas, readPixels, toCanvas } from './canvas.js';
 import { trimGarment } from './dress.js';
 import { FITS } from './fit.js';
+import { freshenPhoto } from './freshen.js';
 import { getRows, measureGarment } from './shape.js';
-import { shapeGarment, trimEdge } from './shaped.js';
+import { shapeGarment } from './shaped.js';
 
 // Raise after a change here, so every saved picture is made again.
-export const PICTURE_VERSION = 2;
+export const PICTURE_VERSION = 3;
 const TILE = Object.freeze({ width: 480, height: 600, full: 0.86 });
 // Largest size of a garment in a collage, in canvas units (see placement.js).
 const LIMITS = Object.freeze({
@@ -59,9 +60,9 @@ export function measurePhoto(rows, { width, height }, category) {
   return { width: width * scale, height: height * scale };
 }
 
-async function findShaped(image, category, trimmed, hook) {
+async function findShaped(image, category, { trimmed, hook }, isIroned) {
   try {
-    const shaped = await shapeGarment(image, category, trimmed, hook, { skip: NATURAL_SHAPES });
+    const shaped = await shapeGarment(image, category, trimmed, hook, { skip: NATURAL_SHAPES, isIroned });
     if (!shaped) return null;
     const { width } = shaped.home;
     return { picture: closeNeck(shaped), size: { width, height: width / shaped.aspect } };
@@ -72,18 +73,33 @@ async function findShaped(image, category, trimmed, hook) {
   }
 }
 
+/** Clears the pale halo around a cut-out; the edge stays as smooth as it was. */
+function shrinkEdge({ data, width, height }) {
+  const alphaAt = (x, y) => (x >= 0 && y >= 0 && x < width && y < height ? data[(y * width + x) * 4 + 3] : 0);
+  const shrunk = new Uint8ClampedArray(data);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      shrunk[(y * width + x) * 4 + 3] = Math.min(
+        alphaAt(x, y), alphaAt(x - HALO, y), alphaAt(x + HALO, y), alphaAt(x, y - HALO), alphaAt(x, y + HALO),
+      );
+    }
+  }
+  return { data: shrunk, width, height };
+}
+
 /** The garment without empty borders, and its size in canvas units. */
-export async function createCatalogGarment(image, category) {
-  const { trimmed, hook } = trimGarment(image, category);
-  const shaped = await findShaped(image, category, trimmed, hook);
+export async function createCatalogGarment(image, category, { isIroned = true } = {}) {
+  const photo = trimGarment(image, category);
+  const shaped = await findShaped(image, category, photo, isIroned);
   if (shaped) return shaped;
-  const pixels = readPixels(trimmed);
-  return { picture: toCanvas(trimEdge(pixels, HALO)), size: measurePhoto(getRows(pixels), trimmed, category) };
+  const fabric = isIroned ? freshenPhoto(photo.trimmed, category) : photo.trimmed;
+  const pixels = readPixels(fabric);
+  return { picture: toCanvas(shrinkEdge(pixels)), size: measurePhoto(getRows(pixels), fabric, category) };
 }
 
 /** The picture shown in the wardrobe: the garment fills the tile and sits in its middle. */
-export async function createTile(image, category) {
-  const { picture } = await createCatalogGarment(image, category);
+export async function createTile(image, category, options) {
+  const { picture } = await createCatalogGarment(image, category, options);
   const { canvas, context } = createCanvas(TILE.width, TILE.height);
   const scale = Math.min(TILE.width / picture.width, TILE.height / picture.height) * TILE.full;
   const [width, height] = [picture.width * scale, picture.height * scale];

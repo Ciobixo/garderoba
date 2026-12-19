@@ -1,13 +1,17 @@
 import { categoryName } from './categories.js';
 import { deleteItem, findItem, saveItem } from './db.js';
-import { updateItem } from './items.js';
+import { isIroned, updateItem } from './items.js';
 import { releasePicture, showPictures } from './pictures.js';
 import {
   confirmAction, releaseImageUrl, renderCategoryChoices, renderColorChoices, reportError, showToast,
 } from './ui.js';
 
 const form = document.querySelector('#detail-form');
+const image = document.querySelector('#detail-image');
 const favoriteButton = document.querySelector('#detail-favorite');
+const ironButton = document.querySelector('#detail-iron');
+// There is nothing to iron on these.
+const SOLID_CATEGORIES = ['incaltaminte', 'accesorii'];
 
 let current = null;
 
@@ -17,6 +21,9 @@ function showItem(item) {
   document.querySelector('#detail-back-label').textContent = categoryName(item.category);
   document.querySelector('#detail-back').href = `#/dulap/${item.category}`;
   favoriteButton.setAttribute('aria-pressed', String(item.favorite));
+  ironButton.setAttribute('aria-pressed', String(isIroned(item)));
+  ironButton.hidden = SOLID_CATEGORIES.includes(item.category);
+  showPictures([[item, image]], () => current === item);
 }
 
 export async function renderDetail(id, isCurrent) {
@@ -29,9 +36,7 @@ export async function renderDetail(id, isCurrent) {
     window.location.replace('#/dulap');
     return;
   }
-  const image = document.querySelector('#detail-image');
   image.removeAttribute('src');
-  showPictures([[item, image]], isCurrent);
   renderCategoryChoices(document.querySelector('#detail-categories'), 'category', item.category);
   renderColorChoices(document.querySelector('#detail-colors'), 'color', item.color);
   form.elements.notes.value = item.notes;
@@ -79,5 +84,6 @@ export function setUpDetail() {
     change({ [target.name]: isCleared ? null : target.value });
   });
   favoriteButton.addEventListener('click', () => change({ favorite: !current.favorite }));
+  ironButton.addEventListener('click', () => change({ isIroned: !isIroned(current) }));
   document.querySelector('#detail-delete').addEventListener('click', askAndDelete);
 }

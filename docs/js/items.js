@@ -26,6 +26,9 @@ export function validateItem(item) {
   return Object.freeze({ ...item, notes: item.notes.trim().slice(0, MAX_NOTES_LENGTH) });
 }
 
+/** Garments saved before ironing existed are ironed too. */
+export const isIroned = (item) => item.isIroned !== false;
+
 export function createItem({ category, image, color = null, notes = '' }) {
   return validateItem({
     id: crypto.randomUUID(),
@@ -34,6 +37,7 @@ export function createItem({ category, image, color = null, notes = '' }) {
     color,
     notes,
     favorite: false,
+    isIroned: true,
     createdAt: new Date().toISOString(),
   });
 }

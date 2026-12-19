@@ -1,5 +1,6 @@
 import { copyArea, createCanvas, readPixels, toCanvas } from './canvas.js';
 import { FITS, fitScale, hugScale, sleeveRotation } from './fit.js';
+import { freshenPhoto } from './freshen.js';
 import { analyzePixels, fitWithin } from './pixels.js';
 import {
   centralRun, findFabricTop, findLegShifts, findSleeves, getRows, isSleevePixel, measureGarment, smooth,
@@ -158,15 +159,15 @@ export function trimGarment(image, category) {
  * Prepares a saved photo for the mannequin; the photo in the wardrobe stays untouched.
  * "home" is its natural place on the body, or null when the outline gives no measure.
  */
-export async function dressGarment(image, category) {
+export async function dressGarment(image, category, { isIroned = true } = {}) {
   const { original, trimmed, hook } = trimGarment(image, category);
   if (category === 'incaltaminte') return pairShoe(original) ?? dressFlat(original, category);
   try {
-    const shaped = await shapeGarment(image, category, trimmed, hook);
+    const shaped = await shapeGarment(image, category, trimmed, hook, { isIroned });
     if (shaped) return shaped;
   } catch (error) {
     // The flat fitting still gives a usable picture, for example while offline.
     console.error('The simulated garment could not be used', error);
   }
-  return dressFlat(trimmed, category);
+  return dressFlat(isIroned ? freshenPhoto(trimmed, category) : trimmed, category);
 }

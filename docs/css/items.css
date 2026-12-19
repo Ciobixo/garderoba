@@ -87,6 +87,8 @@
 .heart:active { transform: scale(.88); }
 .heart svg { width: 24px; height: 24px; }
 .heart[aria-pressed="true"] svg { fill: currentColor; }
+.photo .iron { position: absolute; left: 10px; bottom: 10px; background: var(--bg); color: var(--muted); }
+.photo .iron[aria-pressed="true"] { background: var(--soft); color: var(--accent); }
 
 fieldset { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
 legend, .field { color: var(--muted); font-size: 14px; }

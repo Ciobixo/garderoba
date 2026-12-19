@@ -15,6 +15,8 @@ const INSET = 0.01;
 // Photographed sleeves reach this far on the arm for every body width.
 const SLEEVE_LENGTH = 0.29;
 const EDGE_REACH = 0.15;
+// Shorter sleeves than this, next to the body's width, do not belong to a sweater or jacket.
+const LONG_SLEEVE = 0.85;
 const COLLAR = Object.freeze({ y: 0.172, x: 0.028, top: 0.1435, widen: 1.117 });
 
 const SWEATER = Object.freeze({
@@ -93,6 +95,7 @@ function findUpper(rows, body, design) {
     ? clamp(NECK_Y + length, design.shortestHem, design.hem)
     : findCut(NECK_Y, length, design.hem, design.shortestHem);
   const reach = mean(...sides.map(({ out, shoulder }) => Math.hypot(out[0] - shoulder[0], out[1] - shoulder[1])));
+  if (reach < width * LONG_SLEEVE) return null;
   const end = Math.min(SLEEVE.end, SLEEVE.start + (reach / width) * SLEEVE_LENGTH);
 
   const inset = INSET * width;
