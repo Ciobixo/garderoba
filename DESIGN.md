@@ -28,8 +28,9 @@ Un singur buton `--accent` pe ecran. Hainele sunt vedeta: fundalul din spatele l
 ## Componente
 - **Bara de jos:** plutitoare, sticlă mată (blur 20 px), 4 butoane cu iconiță și text
 - **Etichete pe dulap:** pastilă albă semitransparentă, text `--text`
-- **Dulap:** câte două haine pe o bară aurie, pe umerașe de lemn cu cârlig bronz; pantofii și accesoriile stau pe raft.
-  Toate au aceeași mărime și sunt centrate pe umeraș, oricum ar fi făcută poza
+- **Dulap:** hainele stau pe alb, câte trei pe rând, ca într-un catalog: drepte, fără umeraș, egale și centrate,
+  oricum ar fi făcută poza
+- **Ținută:** pe manechin sau în colaj (hainele la mijloc, geaca alături, pantofii și accesoriile în jur)
 - **Taburi:** pastile; cel activ are fundal `--accent` și text alb
 
 ## Mișcare

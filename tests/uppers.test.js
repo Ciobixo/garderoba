@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { paintDrape } from '../docs/js/drape.js';
 import { findShirt } from '../docs/js/landmarks.js';
-import { getRows, measureGarment } from '../docs/js/shape.js';
+import { findSleeves, getRows, measureGarment } from '../docs/js/shape.js';
 import { findToe } from '../docs/js/shoes.js';
 import { createSpline } from '../docs/js/spline.js';
 import { findJacket, findSweater } from '../docs/js/uppers.js';
@@ -26,6 +26,8 @@ function draw(width, height, polygon) {
 const SWEATER = [[173, 0], [217, 0], [229, 16], [276, 42], [360, 135], [399, 189], [380, 204], [284, 120], [290, 245], [131, 250], [124, 115], [83, 145], [18, 222], [1, 213], [8, 180], [83, 70], [110, 45], [160, 16]];
 const JACKET = [[170, 0], [222, 0], [229, 20], [272, 33], [320, 70], [399, 204], [370, 221], [288, 127], [297, 215], [102, 229], [101, 135], [33, 227], [1, 210], [30, 150], [90, 60], [122, 37], [158, 22]];
 const SHOE = [[5, 60], [25, 15], [60, 35], [150, 30], [160, 2], [250, 10], [380, 90], [398, 120], [350, 190], [100, 160], [12, 135]];
+
+const STRAPLESS = [[110, 0], [290, 0], [318, 90], [310, 250], [296, 288], [300, 380], [200, 400], [95, 350], [104, 288], [85, 250], [80, 90]];
 
 const measured = (polygon, height, category) => {
   const rows = draw(400, height, polygon);
@@ -68,6 +70,7 @@ test('keeps the length of a short jacket', () => {
 
 test('leaves tops without sleeves to the flat fitting', () => {
   const [rows, body] = measured([[120, 0], [280, 0], [290, 240], [110, 240]], 240, 'topuri');
+  assert.deepEqual(findSleeves(rows, body), []);
   assert.equal(findSweater(rows, body), null);
 });
 
@@ -92,4 +95,10 @@ test('opens the neckline and leaves only a shadow on the neck', () => {
   const closed = paintDrape(drape, texture, options).data;
   assert.ok(open[3] < 80, `${open[3]}`);
   assert.equal(closed[3], 255);
+});
+
+test('does not give sleeves to a strapless top', () => {
+  const [rows, body] = measured(STRAPLESS, 400, 'topuri');
+  assert.deepEqual(findSleeves(rows, body), []);
+  assert.equal(findSweater(rows, body), null);
 });

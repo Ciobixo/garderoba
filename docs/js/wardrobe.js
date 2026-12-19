@@ -4,8 +4,6 @@ import { itemsInCategory } from './items.js';
 import { showPictures } from './pictures.js';
 import { describeItem } from './ui.js';
 
-const SHELF_CATEGORIES = ['incaltaminte', 'accesorii'];
-
 function createLink(category, className) {
   const link = document.createElement('a');
   link.href = `#/dulap/${category.id}`;
@@ -45,10 +43,10 @@ function renderTabs(activeId) {
 function createItemCard(item) {
   const card = document.createElement('a');
   card.href = `#/haina/${item.id}`;
-  card.className = 'hanging';
+  card.className = 'catalog-item';
   const image = document.createElement('img');
   image.alt = describeItem(item);
-  // The garment swings into place once its picture is ready.
+  // Fades in once its picture is ready.
   image.addEventListener('load', () => card.classList.add('is-ready'), { once: true });
   card.append(image);
   if (item.favorite) card.append(document.querySelector('#favorite-mark').content.cloneNode(true));
@@ -67,8 +65,7 @@ export async function renderCategory(categoryId, isCurrent) {
   const items = itemsInCategory(await findAllItems(), categoryId);
   if (!isCurrent()) return;
   const cards = items.map(createItemCard);
-  grid.dataset.category = categoryId;
-  grid.classList.toggle('is-shelf', SHELF_CATEGORIES.includes(categoryId));
+  grid.hidden = items.length === 0;
   grid.replaceChildren(...cards);
   empty.hidden = items.length > 0;
   showPictures(items.map((item, index) => [item, cards[index].querySelector('img')]), isCurrent);

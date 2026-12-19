@@ -2,7 +2,9 @@
 .outfit { display: flex; flex-direction: column; gap: 8px; height: 100dvh; min-height: 520px; padding: calc(env(safe-area-inset-top) + 10px) 12px var(--nav-space); }
 
 .outfit-bar { display: flex; align-items: center; gap: 8px; height: 44px; }
-.outfit-bar h1 { flex: 1; padding-left: 8px; font-size: 28px; white-space: nowrap; }
+.segments { display: flex; margin-right: auto; padding: 3px; border-radius: 999px; background: var(--soft); }
+.segments button { min-height: 44px; margin: -3px 0; padding: 0 16px; border: 3px solid transparent; border-radius: 999px; background: transparent; background-clip: padding-box; color: var(--muted); font: 500 14px var(--sans); transition: background-color .2s; }
+.segments button[aria-pressed="true"] { background-color: var(--card); color: var(--accent); }
 .chip {
   min-height: 44px;
   padding: 0 16px;
@@ -21,7 +23,7 @@
 
 .stage-area { position: relative; flex: 1; min-height: 0; }
 .canvas-tools { position: absolute; bottom: 10px; display: grid; gap: 6px; }
-.canvas-tools-left { left: 10px; }
+.canvas-tools-left { top: 10px; bottom: auto; left: 10px; }
 .canvas-tools-right { right: 10px; }
 .canvas-tools .chip { padding: 0 12px; background: var(--bg); font-size: 13px; }
 .canvas-tools .chip[aria-pressed="true"] { background: var(--soft); }

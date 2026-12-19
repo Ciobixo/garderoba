@@ -1,0 +1,17 @@
+/* Garments of one category, on one white surface with hairlines between them. */
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  margin: 18px 0 72px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.catalog-item { position: relative; aspect-ratio: 4 / 5; box-shadow: 0 0 0 .5px var(--soft); }
+.catalog-item img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s, transform .15s; -webkit-touch-callout: none; }
+.catalog-item.is-ready img { opacity: 1; }
+.catalog-item:active img { transform: scale(.95); }
+
+.favorite-mark { position: absolute; top: 6px; right: 6px; color: var(--accent); line-height: 0; }
+.favorite-mark svg { width: 16px; height: 16px; fill: currentColor; }

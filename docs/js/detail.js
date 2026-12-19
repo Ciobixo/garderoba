@@ -1,9 +1,9 @@
 import { categoryName } from './categories.js';
 import { deleteItem, findItem, saveItem } from './db.js';
 import { updateItem } from './items.js';
-import { releasePicture } from './pictures.js';
+import { releasePicture, showPictures } from './pictures.js';
 import {
-  confirmAction, imageUrl, releaseImageUrl, renderCategoryChoices, renderColorChoices, reportError, showToast,
+  confirmAction, releaseImageUrl, renderCategoryChoices, renderColorChoices, reportError, showToast,
 } from './ui.js';
 
 const form = document.querySelector('#detail-form');
@@ -30,7 +30,8 @@ export async function renderDetail(id, isCurrent) {
     return;
   }
   const image = document.querySelector('#detail-image');
-  image.src = imageUrl(item);
+  image.removeAttribute('src');
+  showPictures([[item, image]], isCurrent);
   renderCategoryChoices(document.querySelector('#detail-categories'), 'category', item.category);
   renderColorChoices(document.querySelector('#detail-colors'), 'color', item.color);
   form.elements.notes.value = item.notes;

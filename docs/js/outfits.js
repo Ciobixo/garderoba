@@ -1,4 +1,9 @@
 export const MAX_NAME_LENGTH = 60;
+// An outfit is worn by the mannequin or laid out as a collage.
+export const MODES = Object.freeze(['manechin', 'colaj']);
+
+/** Outfits saved before collages existed are on the mannequin. */
+export const modeOf = (outfit) => (MODES.includes(outfit?.mode) ? outfit.mode : MODES[0]);
 
 const isPlacement = ({ itemId, x, y, width }) => typeof itemId === 'string' && [x, y, width].every(Number.isFinite);
 
@@ -9,12 +14,13 @@ export function validateOutfit(outfit) {
   return Object.freeze({ ...outfit, name: outfit.name.trim().slice(0, MAX_NAME_LENGTH) });
 }
 
-export function createOutfit({ name, placements, image }) {
+export function createOutfit({ name, placements, image, mode = MODES[0] }) {
   return validateOutfit({
     id: crypto.randomUUID(),
     name,
     placements,
     image,
+    mode,
     createdAt: new Date().toISOString(),
   });
 }

@@ -1,6 +1,6 @@
-// Wardrobe pictures (see hanging.js) are made once per garment and kept on the phone.
+// Wardrobe pictures (see catalog.js) are made once per garment and kept on the phone.
+import { createTile, PICTURE_VERSION } from './catalog.js';
 import { findPicture, savePicture } from './db.js';
-import { createHangingPicture, PICTURE_VERSION } from './hanging.js';
 import { toBlob } from './image.js';
 import { imageUrl } from './ui.js';
 
@@ -14,7 +14,7 @@ async function createPicture(item) {
   const photo = new Image();
   photo.src = imageUrl(item);
   await photo.decode();
-  return toBlob(await createHangingPicture(photo, item.category), 'image/png');
+  return toBlob(await createTile(photo, item.category), 'image/png');
 }
 
 async function loadPicture(item) {

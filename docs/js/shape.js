@@ -107,6 +107,17 @@ export function centralRun(runs, axis) {
 // A sleeve starts where the fabric reaches this much past the side of the body.
 const SLEEVE_REACH = 1.12;
 const MIN_SLEEVE_AREA = 0.02;
+// Share of the height that is the collar, or the upper edge of a strapless garment.
+const TOP_SHARE = 0.03;
+// A garment about as wide at its top as its body has no shoulders, and so no sleeves.
+// Collars are narrower; sleeves laid straight out to the sides make the top much wider.
+const STRAPLESS_RANGE = [0.9, 1.4];
+
+/** Average start and end of the fabric at the very top. */
+export function measureTop(rows) {
+  const top = rows.slice(0, Math.max(1, Math.round(rows.length * TOP_SHARE))).filter((runs) => runs.length).map(extent);
+  return [0, 1].map((side) => top.reduce((sum, ends) => sum + ends[side], 0) / top.length);
+}
 
 /** Tells whether a pixel belongs to the sleeve on one side (-1 left, 1 right). */
 export function isSleevePixel(x, y, rows, { side, armpit, edge, axis, end = Infinity }) {
@@ -131,6 +142,9 @@ function findSleeveEnd(rows, sleeve) {
 
 /** Finds sleeves: fabric beside the body, down to the armpit or hanging apart from it. */
 export function findSleeves(rows, { axis, width }) {
+  const [topStart, topEnd] = measureTop(rows);
+  const topShare = (topEnd - topStart) / width;
+  if (topShare > STRAPLESS_RANGE[0] && topShare < STRAPLESS_RANGE[1]) return [];
   const half = width / 2;
   return [-1, 1].flatMap((side) => {
     const reachAt = (runs) => {

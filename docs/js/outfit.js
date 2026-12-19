@@ -1,9 +1,11 @@
+import { createCatalogGarment } from './catalog.js';
 import { CATEGORIES } from './categories.js';
 import { findAllItems, findOutfit, requestPersistence, saveOutfit } from './db.js';
+import { arrangeCollage, createCollagePlacement } from './collage.js';
 import { dressGarment } from './dress.js';
 import { setUpGestures } from './gestures.js';
 import { itemsInCategory } from './items.js';
-import { createOutfit, updateOutfit } from './outfits.js';
+import { createOutfit, MODES, modeOf, updateOutfit } from './outfits.js';
 import { createMask } from './masks.js';
 import {
   addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, refreshPlacements, transformPlacement,
@@ -14,7 +16,10 @@ import { readSetting, writeSetting } from './settings.js';
 import { confirmAction, describeItem, imageUrl, releaseImageUrl, reportError, showToast } from './ui.js';
 
 const DRAFT_KEY = 'outfit-draft-3';
-const MANNEQUIN_KEY = 'outfit-mannequin';
+const MODE_KEY = 'outfit-mode';
+const [MANNEQUIN, COLLAGE] = MODES;
+// A finger that moved less than this, in canvas units, only tapped.
+const TAP_REACH = 0.01;
 const ALL = 'toate';
 
 const canvas = document.querySelector('#canvas');
@@ -22,16 +27,20 @@ const layers = document.querySelector('#canvas-layers');
 const arms = document.querySelector('#mannequin-arms');
 const tray = document.querySelector('#tray-items');
 const filters = document.querySelector('#tray-filters');
-const mannequinButton = document.querySelector('#outfit-mannequin');
+const modeButtons = [...document.querySelectorAll('#outfit-modes button')];
 
 let items = [];
 let placements = [];
 let selectedId = null;
 let activeFilter = ALL;
 let gestureStart = null;
+let mode = MANNEQUIN;
+// Placements of the mode not shown now, so switching back keeps what was moved by hand.
+let parked = [];
 // The saved outfit being edited, or null for a new one.
 let editedOutfit = null;
-// Garments on the canvas: item id -> { element, picture, aspect, home, isOpaque }.
+// Garments on the canvas: item id -> { element, picture, aspect, isOpaque, category } and,
+// depending on the mode, "home" on the mannequin or "size" in a collage.
 const loaded = new Map();
 
 function drawPlacement({ itemId, x, y, width }, index) {
@@ -75,23 +84,48 @@ function update(nextPlacements, nextSelectedId) {
   if (!editedOutfit) writeSetting(DRAFT_KEY, JSON.stringify(placements));
 }
 
+async function prepareWornGarment(image, category) {
+  const { canvas: picture, aspect, home } = await dressGarment(image, category);
+  return { picture, aspect, home };
+}
+
+async function prepareCollageGarment(image, category) {
+  const { picture, size } = await createCatalogGarment(image, category);
+  return { picture, aspect: picture.width / picture.height, size };
+}
+
 async function createGarment(item) {
   const image = new Image();
   image.src = imageUrl(item);
   await image.decode();
-  const { canvas: picture, aspect, home } = await dressGarment(image, item.category);
+  const garment = await (mode === COLLAGE ? prepareCollageGarment : prepareWornGarment)(image, item.category);
+  const { picture } = garment;
   picture.setAttribute('role', 'img');
   picture.setAttribute('aria-label', describeItem(item));
   const element = document.createElement('div');
   element.className = 'garment';
   element.append(picture);
-  return { element, picture, aspect, home, isOpaque: createMask(picture) };
+  return { ...garment, element, category: item.category, isOpaque: createMask(picture) };
 }
 
 const isPlaced = (id) => placements.some(({ itemId }) => itemId === id);
 
+/** A collage finds new places for its garments after each change; the mannequin needs none. */
+function arrange(nextPlacements) {
+  if (mode !== COLLAGE) return nextPlacements;
+  return arrangeCollage(nextPlacements, (id) => ({ category: loaded.get(id).category, ...loaded.get(id).size }));
+}
+
+function add(item, garment) {
+  loaded.set(item.id, garment);
+  const placement = mode === COLLAGE
+    ? createCollagePlacement(item, garment.size)
+    : createPlacement(item, garment.aspect, garment.home);
+  return addPlacement(placements, placement);
+}
+
 function remove(id) {
-  update(placements.filter(({ itemId }) => itemId !== id), null);
+  update(arrange(placements.filter(({ itemId }) => itemId !== id)), null);
 }
 
 async function toggleGarment(item) {
@@ -100,11 +134,12 @@ async function toggleGarment(item) {
     return;
   }
   try {
+    const usedMode = mode;
     const garment = await createGarment(item);
-    // A double tap can finish loading twice.
-    if (isPlaced(item.id)) return;
-    loaded.set(item.id, garment);
-    update(addPlacement(placements, createPlacement(item, garment.aspect, garment.home)), item.id);
+    // A double tap can finish loading twice, and the mode can change meanwhile.
+    if (isPlaced(item.id) || usedMode !== mode) return;
+    // In a collage the layer buttons would cover other garments, so they wait for a tap.
+    update(arrange(add(item, garment)), mode === COLLAGE ? null : item.id);
   } catch (error) {
     reportError('Nu am putut pune haina pe pânză. Încearcă din nou.', error);
   }
@@ -173,6 +208,8 @@ export async function renderOutfit(outfitId, isCurrent) {
     return;
   }
   const byId = new Map(nextItems.map((item) => [item.id, item]));
+  showMode(outfit ? modeOf(outfit) : readMode());
+  parked = [];
   const draft = readPlacements(outfit, byId);
   const missing = draft.filter(({ itemId }) => !loaded.has(itemId));
   const garments = await Promise.all(missing.map(({ itemId }) => createGarment(byId.get(itemId))));
@@ -182,19 +219,18 @@ export async function renderOutfit(outfitId, isCurrent) {
   editedOutfit = outfit;
   document.querySelector('#outfit-title').textContent = outfit ? 'Editezi ținuta' : 'Ținută nouă';
   renderTray();
-  update(refreshPlacements(draft, (id) => loaded.get(id).home), null);
+  update(mode === COLLAGE ? draft : refreshPlacements(draft, (id) => loaded.get(id).home), null);
 }
 
 async function save(name) {
   const savedPlacements = placements;
   const previous = editedOutfit;
-  const isMannequinVisible = mannequinButton.getAttribute('aria-pressed') === 'true';
   const image = await renderOutfitImage(
     savedPlacements,
     loaded,
-    isMannequinVisible ? { body: document.querySelector('#mannequin'), arms } : null,
+    mode === MANNEQUIN ? { body: document.querySelector('#mannequin'), arms } : null,
   );
-  const changes = { name, placements: savedPlacements, image };
+  const changes = { name, placements: savedPlacements, image, mode };
   const outfit = previous ? updateOutfit(previous, changes) : createOutfit(changes);
   await saveOutfit(outfit);
   releaseImageUrl(outfit.id);
@@ -225,10 +261,48 @@ function setUpSaving() {
   });
 }
 
-function showMannequin(isVisible) {
-  document.querySelector('#mannequin').hidden = !isVisible;
-  arms.hidden = !isVisible;
-  mannequinButton.setAttribute('aria-pressed', String(isVisible));
+const readMode = () => modeOf({ mode: readSetting(MODE_KEY) });
+
+/** Shows or hides the mannequin. Garments look different in each mode, so loaded ones are dropped. */
+function showMode(nextMode) {
+  if (nextMode !== mode) {
+    for (const { element } of loaded.values()) element.remove();
+    loaded.clear();
+    // Never keep a placement whose garment is gone, even for a tap while the new ones load.
+    placements = [];
+  }
+  mode = nextMode;
+  document.querySelector('#mannequin').hidden = mode !== MANNEQUIN;
+  arms.hidden = mode !== MANNEQUIN;
+  for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+}
+
+/** Keeps the same garments; those placed before in the new mode return to where they were. */
+async function switchMode(nextMode) {
+  if (nextMode === mode) return;
+  const screen = canvas.closest('.screen');
+  const previous = { mode, placements };
+  const known = new Map(parked.map((placement) => [placement.itemId, placement]));
+  const placedItems = placements.map(({ itemId }) => items.find(({ id }) => id === itemId));
+  screen.inert = true;
+  try {
+    showMode(nextMode);
+    const garments = await Promise.all(placedItems.map(createGarment));
+    placements = [];
+    placedItems.forEach((item, index) => {
+      const added = add(item, garments[index]);
+      placements = added.map((placement) => (placement.itemId === item.id && known.get(item.id)) || placement);
+    });
+    parked = previous.placements;
+    update(arrange(placements), null);
+    if (!editedOutfit) writeSetting(MODE_KEY, mode);
+  } catch (error) {
+    showMode(previous.mode);
+    update([], null);
+    reportError('Nu am putut schimba ținuta. Pune hainele din nou.', error);
+  } finally {
+    screen.inert = false;
+  }
 }
 
 function setUpCanvasGestures() {
@@ -249,7 +323,9 @@ function setUpCanvasGestures() {
     onMove(from, to) {
       if (!gestureStart || !current()) return;
       const halfWidth = canvas.clientWidth / canvas.clientHeight / 2;
-      const moved = transformPlacement(gestureStart, from, to, halfWidth);
+      const changed = transformPlacement(gestureStart, from, to, halfWidth);
+      const isTap = Math.hypot(to.x - from.x, to.y - from.y) < TAP_REACH && to.distance === from.distance;
+      const moved = { ...changed, isMoved: Boolean(gestureStart.isMoved) || !isTap };
       placements = placements.map((placement) => (placement.itemId === moved.itemId ? moved : placement));
       drawPlacement(moved, placements.indexOf(moved));
     },
@@ -278,10 +354,5 @@ export function setUpOutfit() {
     if (isConfirmed) update([], null);
   });
 
-  showMannequin(readSetting(MANNEQUIN_KEY) !== 'off');
-  mannequinButton.addEventListener('click', () => {
-    const isVisible = mannequinButton.getAttribute('aria-pressed') !== 'true';
-    showMannequin(isVisible);
-    writeSetting(MANNEQUIN_KEY, isVisible ? 'on' : 'off');
-  });
+  for (const button of modeButtons) button.addEventListener('click', () => switchMode(button.dataset.mode));
 }

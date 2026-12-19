@@ -72,11 +72,12 @@ const DETAIL = 1.3;
 
 /**
  * Puts the photo on the matching simulated garment; null when no shape matches.
+ * Shapes named in "skip" keep their photo, so null is returned for them too.
  * "opening" is the hole left for the neck and the color behind it, if the shape has one.
  */
-export async function shapeGarment(image, category, trimmed, hook) {
+export async function shapeGarment(image, category, trimmed, hook, { skip = [] } = {}) {
   const shape = findShape(getRows(readPixels(trimmed)), category);
-  if (!shape) return null;
+  if (!shape || skip.includes(shape.name)) return null;
   const { name, corners } = shape;
   const drape = await loadDrape(name);
 

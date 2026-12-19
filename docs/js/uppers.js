@@ -1,7 +1,7 @@
 // Pairs the corners of a long-sleeved top or a jacket in its photo with the same corners
 // on the pattern. Pattern values must match tools/blender/uppers.py, which prints them.
 import { clamp, farthest, findCut, findSleeveCorners, mean, snapToEdge, topAt } from './outline.js';
-import { centralRun, findSleeves, isSleevePixel } from './shape.js';
+import { centralRun, findSleeves, isSleevePixel, measureTop } from './shape.js';
 
 const HALF_WIDTH = 0.134;
 const NECK_Y = 0.163;
@@ -15,7 +15,7 @@ const INSET = 0.01;
 // Photographed sleeves reach this far on the arm for every body width.
 const SLEEVE_LENGTH = 0.29;
 const EDGE_REACH = 0.15;
-const COLLAR = Object.freeze({ y: 0.172, x: 0.028, top: 0.1435, widen: 1.117, share: 0.03 });
+const COLLAR = Object.freeze({ y: 0.172, x: 0.028, top: 0.1435, widen: 1.117 });
 
 const SWEATER = Object.freeze({
   width: 0.268, neck: [0.048, NECK_Y], hem: 0.53, shortestHem: 0.38, isFree: false,
@@ -61,10 +61,9 @@ function pairSleeve(rows, { side }, { shoulder, armpit, out, inner }, seam, end,
 }
 
 /** Middle of the collar; a garment photographed at an angle has it away from the body's middle. */
-export function findNeckAxis(rows) {
-  const top = rows.slice(0, Math.max(1, Math.round(rows.length * COLLAR.share))).filter((runs) => runs.length);
-  const middles = top.map((runs) => mean(runs[0][0], runs.at(-1)[1]));
-  return middles.reduce((sum, value) => sum + value, 0) / middles.length;
+function findNeckAxis(rows) {
+  const [start, end] = measureTop(rows);
+  return mean(start, end);
 }
 
 function measureSide(rows, sleeve, { axis, width, neckAxis }, design) {
