@@ -1,0 +1,9 @@
+/* Placeholder styles only. The real look comes from DESIGN.md in step 1. */
+body {
+  margin: 0;
+  font: 18px/1.5 system-ui, sans-serif;
+}
+
+main {
+  padding: calc(env(safe-area-inset-top) + 32px) 24px calc(env(safe-area-inset-bottom) + 32px);
+}
