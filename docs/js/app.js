@@ -1,29 +1,47 @@
+import { renderAdd, setUpAdd } from './add.js';
+import { renderDetail, setUpDetail } from './detail.js';
 import { parseRoute } from './route.js';
+import { reportError } from './ui.js';
 import { renderCategory, renderZones } from './wardrobe.js';
 
 const APP_NAME = 'Garderoba';
+const WARDROBE_VIEWS = ['dulap', 'categorie', 'adauga', 'haina'];
+const RENDERERS = { categorie: renderCategory, adauga: renderAdd, haina: renderDetail };
 
-function showRoute() {
-  const { view, category } = parseRoute(window.location.hash);
-  for (const section of document.querySelectorAll('[data-view]')) {
-    section.hidden = section.dataset.view !== view;
-  }
-  if (category) renderCategory(category);
+let routeVersion = 0;
 
-  const navView = view === 'categorie' ? 'dulap' : view;
+function markActiveNav(view) {
+  const navView = WARDROBE_VIEWS.includes(view) ? 'dulap' : view;
   for (const link of document.querySelectorAll('.nav a')) {
     if (link.dataset.nav === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-
-  const heading = document.querySelector(`[data-view="${view}"] h1`);
-  document.title = `${heading.textContent} · ${APP_NAME}`;
-  window.scrollTo(0, 0);
-  return heading;
 }
 
-function changeRoute() {
-  showRoute().focus({ preventScroll: true });
+async function showRoute() {
+  routeVersion += 1;
+  const version = routeVersion;
+  const isCurrent = () => version === routeVersion;
+  const { view, param } = parseRoute(window.location.hash);
+
+  document.querySelector('dialog[open]')?.close('');
+  document.body.dataset.view = view;
+  for (const section of document.querySelectorAll('[data-view].screen')) {
+    section.hidden = section.dataset.view !== view;
+  }
+  markActiveNav(view);
+  document.querySelector('#add-link').href = view === 'categorie' ? `#/adauga/${param}` : '#/adauga';
+  window.scrollTo(0, 0);
+
+  try {
+    await RENDERERS[view]?.(param, isCurrent);
+  } catch (error) {
+    reportError('Nu am putut deschide hainele. Închide și redeschide aplicația.', error);
+  }
+  if (!isCurrent()) return;
+  const heading = document.querySelector(`.screen[data-view="${view}"] h1`);
+  document.title = `${heading.textContent} · ${APP_NAME}`;
+  if (version > 1) heading.focus({ preventScroll: true });
 }
 
 function setUpIntro() {
@@ -36,8 +54,10 @@ function setUpIntro() {
 }
 
 setUpIntro();
+setUpAdd();
+setUpDetail();
 renderZones(document.querySelector('#wardrobe'));
 showRoute();
-window.addEventListener('hashchange', changeRoute);
+window.addEventListener('hashchange', showRoute);
 // iOS Safari only applies :active styles when a touch listener exists.
 document.addEventListener('touchstart', () => {}, { passive: true });

@@ -36,7 +36,7 @@ a, button { touch-action: manipulation; }
 
 svg { fill: none; stroke: currentColor; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
 
-section {
+.screen {
   min-height: 100dvh;
   padding: calc(env(safe-area-inset-top) + 20px) 20px var(--nav-space);
 }
@@ -109,7 +109,7 @@ section {
 .nav svg { width: 24px; height: 24px; }
 
 /* Screen changes: plain CSS, because View Transitions delayed taps by up to 0.9s in testing. */
-section { animation: screen-in .26s ease-out; }
+.screen { animation: screen-in .26s ease-out; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(10px); } }
 
 @media (prefers-reduced-motion: reduce) {

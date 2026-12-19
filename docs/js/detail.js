@@ -1,0 +1,78 @@
+import { categoryName } from './categories.js';
+import { deleteItem, findItem, saveItem } from './db.js';
+import { updateItem } from './items.js';
+import {
+  imageUrl, releaseImageUrl, renderCategoryChoices, renderColorChoices, reportError, showToast,
+} from './ui.js';
+
+const form = document.querySelector('#detail-form');
+const favoriteButton = document.querySelector('#detail-favorite');
+const deleteDialog = document.querySelector('#delete-dialog');
+
+let current = null;
+
+function showItem(item) {
+  current = item;
+  document.querySelector('#detail-title').textContent = categoryName(item.category);
+  document.querySelector('#detail-back-label').textContent = categoryName(item.category);
+  document.querySelector('#detail-back').href = `#/dulap/${item.category}`;
+  favoriteButton.setAttribute('aria-pressed', String(item.favorite));
+}
+
+export async function renderDetail(id, isCurrent) {
+  current = null;
+  form.hidden = true;
+  const item = await findItem(id);
+  if (!isCurrent()) return;
+  if (!item) {
+    showToast('Haina nu mai există.');
+    window.location.replace('#/dulap');
+    return;
+  }
+  const image = document.querySelector('#detail-image');
+  image.src = imageUrl(item);
+  renderCategoryChoices(document.querySelector('#detail-categories'), 'category', item.category);
+  renderColorChoices(document.querySelector('#detail-colors'), 'color', item.color);
+  form.elements.notes.value = item.notes;
+  showItem(item);
+  form.hidden = false;
+}
+
+async function change(changes) {
+  if (!current) return;
+  const previous = current;
+  // Show the change at once and chain later changes on top of it.
+  showItem(updateItem(previous, changes));
+  try {
+    await saveItem(current);
+  } catch (error) {
+    if (current?.id === previous.id) showItem(previous);
+    reportError('Nu am putut salva modificarea. Încearcă din nou.', error);
+  }
+}
+
+async function confirmDelete() {
+  const { id, category } = current;
+  try {
+    await deleteItem(id);
+    releaseImageUrl(id);
+    current = null;
+    showToast('Haina a fost ștearsă');
+    window.location.replace(`#/dulap/${category}`);
+  } catch (error) {
+    reportError('Nu am putut șterge haina. Încearcă din nou.', error);
+  }
+}
+
+export function setUpDetail() {
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('change', ({ target }) => change({ [target.name]: target.value }));
+  favoriteButton.addEventListener('click', () => change({ favorite: !current.favorite }));
+  document.querySelector('#detail-delete').addEventListener('click', () => {
+    deleteDialog.returnValue = '';
+    deleteDialog.showModal();
+  });
+  deleteDialog.addEventListener('close', () => {
+    if (deleteDialog.returnValue === 'delete') confirmDelete();
+  });
+}

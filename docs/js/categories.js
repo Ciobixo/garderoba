@@ -8,3 +8,11 @@ export const CATEGORIES = Object.freeze([
   { id: 'accesorii', name: 'Accesorii', zone: { left: 4.9, top: 75, width: 90.2, height: 9.2 } },
   { id: 'incaltaminte', name: 'Încălțăminte', zone: { left: 4.9, top: 85.1, width: 90.2, height: 11.2 } },
 ]);
+
+export function isCategory(id) {
+  return CATEGORIES.some((category) => category.id === id);
+}
+
+export function categoryName(id) {
+  return CATEGORIES.find((category) => category.id === id).name;
+}

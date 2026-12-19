@@ -11,10 +11,11 @@
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/wardrobe.css">
+  <link rel="stylesheet" href="css/items.css">
 </head>
 <body>
   <main>
-    <section data-view="dulap" class="home">
+    <section data-view="dulap" class="screen home">
       <h1 tabindex="-1">Dulapul meu</h1>
       <div class="stage">
         <div id="wardrobe" class="wardrobe">
@@ -23,20 +24,65 @@
       </div>
     </section>
 
-    <section data-view="categorie" hidden>
+    <section data-view="categorie" class="screen" hidden>
       <a class="back" href="#/dulap">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Dulapul meu
       </a>
       <h1 id="category-title" tabindex="-1">Categorie</h1>
       <nav id="category-tabs" class="tabs" aria-label="Categorii"></nav>
-      <div class="empty">
+      <div id="category-items" class="grid"></div>
+      <div id="category-empty" class="empty" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hanger"/></svg>
         <h2>Raftul e gol</h2>
-        <p>Aici vor apărea hainele tale.</p>
+        <p>Atinge + ca să adaugi prima haină.</p>
       </div>
     </section>
 
-    <section data-view="tinuta" hidden>
+    <section data-view="adauga" class="screen" hidden>
+      <a class="back" href="#/dulap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Renunță
+      </a>
+      <h1 tabindex="-1">Haină nouă</h1>
+      <div id="add-picker" class="picker">
+        <div class="picker-art"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hanger"/></svg></div>
+        <p>În Poze, ține degetul pe haină și alege <strong>Copiază</strong>. Apoi revino aici.</p>
+        <button type="button" id="add-paste" class="button button-main">Lipește haina</button>
+        <label class="button">Alege din galerie<input type="file" id="add-file" accept="image/*"></label>
+      </div>
+      <form id="add-form" hidden>
+        <div class="photo"><img id="add-preview" alt="Haina aleasă"></div>
+        <p id="add-background-hint" class="hint" hidden>Poza are fundal. O poți salva așa, dar în ținute arată mai bine decupată.</p>
+        <button type="button" id="add-change" class="text-button">Schimbă poza</button>
+        <fieldset><legend>Categorie</legend><div id="add-categories" class="choices"></div></fieldset>
+        <details>
+          <summary>Culoare și notițe (opțional)</summary>
+          <fieldset><legend>Culoare</legend><div id="add-colors" class="swatches"></div></fieldset>
+          <label class="field">Notițe<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+        </details>
+        <div class="save-bar"><button id="add-save" class="button button-main">Salvează</button></div>
+      </form>
+    </section>
+
+    <section data-view="haina" class="screen" hidden>
+      <a class="back" id="detail-back" href="#/dulap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="detail-back-label">Dulap</span>
+      </a>
+      <h1 id="detail-title" class="sr-only" tabindex="-1">Haină</h1>
+      <form id="detail-form" hidden>
+        <div class="photo photo-large">
+          <img id="detail-image" alt="Poza hainei">
+          <button type="button" id="detail-favorite" class="heart" aria-label="Favorit" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>
+          </button>
+        </div>
+        <fieldset><legend>Categorie</legend><div id="detail-categories" class="choices"></div></fieldset>
+        <fieldset><legend>Culoare</legend><div id="detail-colors" class="swatches"></div></fieldset>
+        <label class="field">Notițe<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+        <button type="button" id="detail-delete" class="text-button">Șterge haina</button>
+      </form>
+    </section>
+
+    <section data-view="tinuta" class="screen" hidden>
       <h1 tabindex="-1">Ținută nouă</h1>
       <div class="empty">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"/></svg>
@@ -45,7 +91,7 @@
       </div>
     </section>
 
-    <section data-view="tinute" hidden>
+    <section data-view="tinute" class="screen" hidden>
       <h1 tabindex="-1">Ținutele mele</h1>
       <div class="empty">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid"/></svg>
@@ -54,7 +100,7 @@
       </div>
     </section>
 
-    <section data-view="setari" hidden>
+    <section data-view="setari" class="screen" hidden>
       <h1 tabindex="-1">Setări</h1>
       <div class="card">
         <h2>Datele tale</h2>
@@ -63,12 +109,27 @@
     </section>
   </main>
 
+  <a id="add-link" class="add-link" href="#/adauga" aria-label="Adaugă o haină">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </a>
+
   <nav class="nav" aria-label="Meniu principal">
     <a href="#/dulap" data-nav="dulap"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hanger"/></svg>Dulap</a>
     <a href="#/tinuta" data-nav="tinuta"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"/></svg>Ținută nouă</a>
     <a href="#/tinute" data-nav="tinute"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid"/></svg>Ținutele mele</a>
     <a href="#/setari" data-nav="setari"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings"/></svg>Setări</a>
   </nav>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog">
+      <h2 id="delete-title">Ștergi haina?</h2>
+      <p>Nu o vei mai putea recupera.</p>
+      <button value="delete" class="button button-main">Șterge</button>
+      <button value="cancel" class="button" autofocus>Păstrează</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
 
   <div id="intro" class="intro">
     <div class="door door-left"></div>
@@ -79,6 +140,7 @@
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="icon-hanger" viewBox="0 0 24 24"><path d="M12 9V8c0-1 2-1.300 2-3a2 2 0 0 0-4 0M12 9l8.600 6.300c1 .8.500 2.200-.8 2.200H4.200c-1.300 0-1.800-1.400-.8-2.200z"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></symbol>
     <symbol id="icon-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="9" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="5" rx="1.500"/><rect x="4" y="16" width="6.500" height="4" rx="1.500"/><rect x="13.500" y="12" width="6.500" height="8" rx="1.500"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></symbol>
