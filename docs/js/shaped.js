@@ -1,7 +1,6 @@
 // Shows a photo on the matching garment shape made in Blender.
 import { copyArea, createCanvas, readPixels, toCanvas } from './canvas.js';
 import { DRAPE_CANVAS, loadDrape, paintDrape } from './drape.js';
-import { ironFabric } from './iron.js';
 import { findShirt, findTrousers } from './landmarks.js';
 import { analyzePixels, fitWithin } from './pixels.js';
 import { getRows, measureGarment } from './shape.js';
@@ -76,7 +75,7 @@ const DETAIL = 1.3;
  * Shapes named in "skip" keep their photo, so null is returned for them too.
  * "opening" is the hole left for the neck and the color behind it, if the shape has one.
  */
-export async function shapeGarment(image, category, trimmed, hook, { skip = [], isIroned = true } = {}) {
+export async function shapeGarment(image, category, trimmed, hook, { skip = [] } = {}) {
   const shape = findShape(getRows(readPixels(trimmed)), category);
   if (!shape || skip.includes(shape.name)) return null;
   const { name, corners } = shape;
@@ -88,8 +87,7 @@ export async function shapeGarment(image, category, trimmed, hook, { skip = [], 
   context.imageSmoothingQuality = 'high';
   const fullHeight = (trimmed.height + hook) * zoom;
   context.drawImage(image, 0, canvas.height - fullHeight, canvas.width, fullHeight);
-  const photo = readPixels(canvas);
-  const pixels = isIroned ? ironFabric(photo) : photo;
+  const pixels = readPixels(canvas);
   const inside = findFabricColor(pixels);
   const fabric = trimEdge(pixels, HALO);
   const enlarge = (pieces) => pieces?.map((pairs) => (

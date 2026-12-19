@@ -4,7 +4,7 @@ import { findAllItems, findOutfit, requestPersistence, saveOutfit } from './db.j
 import { arrangeCollage, createCollagePlacement } from './collage.js';
 import { dressGarment } from './dress.js';
 import { setUpGestures } from './gestures.js';
-import { isIroned, itemsInCategory } from './items.js';
+import { itemsInCategory } from './items.js';
 import { createOutfit, MODES, modeOf, updateOutfit } from './outfits.js';
 import { createMask } from './masks.js';
 import {
@@ -84,13 +84,13 @@ function update(nextPlacements, nextSelectedId) {
   if (!editedOutfit) writeSetting(DRAFT_KEY, JSON.stringify(placements));
 }
 
-async function prepareWornGarment(image, category, options) {
-  const { canvas: picture, aspect, home } = await dressGarment(image, category, options);
+async function prepareWornGarment(image, category) {
+  const { canvas: picture, aspect, home } = await dressGarment(image, category);
   return { picture, aspect, home };
 }
 
-async function prepareCollageGarment(image, category, options) {
-  const { picture, size } = await createCatalogGarment(image, category, options);
+async function prepareCollageGarment(image, category) {
+  const { picture, size } = await createCatalogGarment(image, category);
   return { picture, aspect: picture.width / picture.height, size };
 }
 
@@ -98,14 +98,14 @@ async function createGarment(item) {
   const image = new Image();
   image.src = imageUrl(item);
   await image.decode();
-  const garment = await (mode === COLLAGE ? prepareCollageGarment : prepareWornGarment)(image, item.category, { isIroned: isIroned(item) });
+  const garment = await (mode === COLLAGE ? prepareCollageGarment : prepareWornGarment)(image, item.category);
   const { picture } = garment;
   picture.setAttribute('role', 'img');
   picture.setAttribute('aria-label', describeItem(item));
   const element = document.createElement('div');
   element.className = 'garment';
   element.append(picture);
-  return { ...garment, element, category: item.category, isIroned: isIroned(item), isOpaque: createMask(picture) };
+  return { ...garment, element, category: item.category, isOpaque: createMask(picture) };
 }
 
 const isPlaced = (id) => placements.some(({ itemId }) => itemId === id);
@@ -199,11 +199,10 @@ function readPlacements(outfit, byId) {
   return available;
 }
 
-/** Forgets garments whose category or ironing was changed on their own screen meanwhile. */
+/** Forgets garments whose category was changed on their own screen meanwhile. */
 function dropChanged(byId) {
   for (const [id, garment] of loaded) {
-    const item = byId.get(id);
-    if (item && item.category === garment.category && isIroned(item) === garment.isIroned) continue;
+    if (byId.get(id)?.category === garment.category) continue;
     garment.element.remove();
     loaded.delete(id);
     placements = placements.filter(({ itemId }) => itemId !== id);

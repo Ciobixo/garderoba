@@ -2,20 +2,19 @@
 import { createTile, PICTURE_VERSION } from './catalog.js';
 import { findPicture, savePicture } from './db.js';
 import { toBlob } from './image.js';
-import { isIroned } from './items.js';
 import { imageUrl } from './ui.js';
 
 // Item id -> { key, url } of the pictures already shown.
 const shown = new Map();
 
-/** A picture is made again after a change of category, of ironing or of the drawing itself. */
-const keyOf = (item) => `${PICTURE_VERSION}:${item.category}:${isIroned(item) ? 'ironed' : 'photo'}`;
+/** A picture is made again after a change of category or of the drawing itself. */
+const keyOf = ({ category }) => `${PICTURE_VERSION}:${category}`;
 
 async function createPicture(item) {
   const photo = new Image();
   photo.src = imageUrl(item);
   await photo.decode();
-  return toBlob(await createTile(photo, item.category, { isIroned: isIroned(item) }), 'image/png');
+  return toBlob(await createTile(photo, item.category), 'image/png');
 }
 
 async function loadPicture(item) {

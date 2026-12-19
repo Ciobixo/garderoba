@@ -3,12 +3,11 @@
 import { createCanvas, readPixels, toCanvas } from './canvas.js';
 import { trimGarment } from './dress.js';
 import { FITS } from './fit.js';
-import { freshenPhoto } from './freshen.js';
 import { getRows, measureGarment } from './shape.js';
 import { shapeGarment } from './shaped.js';
 
 // Raise after a change here, so every saved picture is made again.
-export const PICTURE_VERSION = 3;
+export const PICTURE_VERSION = 4;
 const TILE = Object.freeze({ width: 480, height: 600, full: 0.86 });
 // Largest size of a garment in a collage, in canvas units (see placement.js).
 const LIMITS = Object.freeze({
@@ -60,9 +59,9 @@ export function measurePhoto(rows, { width, height }, category) {
   return { width: width * scale, height: height * scale };
 }
 
-async function findShaped(image, category, { trimmed, hook }, isIroned) {
+async function findShaped(image, category, { trimmed, hook }) {
   try {
-    const shaped = await shapeGarment(image, category, trimmed, hook, { skip: NATURAL_SHAPES, isIroned });
+    const shaped = await shapeGarment(image, category, trimmed, hook, { skip: NATURAL_SHAPES });
     if (!shaped) return null;
     const { width } = shaped.home;
     return { picture: closeNeck(shaped), size: { width, height: width / shaped.aspect } };
@@ -88,18 +87,17 @@ function shrinkEdge({ data, width, height }) {
 }
 
 /** The garment without empty borders, and its size in canvas units. */
-export async function createCatalogGarment(image, category, { isIroned = true } = {}) {
+export async function createCatalogGarment(image, category) {
   const photo = trimGarment(image, category);
-  const shaped = await findShaped(image, category, photo, isIroned);
+  const shaped = await findShaped(image, category, photo);
   if (shaped) return shaped;
-  const fabric = isIroned ? freshenPhoto(photo.trimmed, category) : photo.trimmed;
-  const pixels = readPixels(fabric);
-  return { picture: toCanvas(shrinkEdge(pixels)), size: measurePhoto(getRows(pixels), fabric, category) };
+  const pixels = readPixels(photo.trimmed);
+  return { picture: toCanvas(shrinkEdge(pixels)), size: measurePhoto(getRows(pixels), photo.trimmed, category) };
 }
 
 /** The picture shown in the wardrobe: the garment fills the tile and sits in its middle. */
-export async function createTile(image, category, options) {
-  const { picture } = await createCatalogGarment(image, category, options);
+export async function createTile(image, category) {
+  const { picture } = await createCatalogGarment(image, category);
   const { canvas, context } = createCanvas(TILE.width, TILE.height);
   const scale = Math.min(TILE.width / picture.width, TILE.height / picture.height) * TILE.full;
   const [width, height] = [picture.width * scale, picture.height * scale];

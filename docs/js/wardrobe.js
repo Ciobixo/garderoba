@@ -47,7 +47,7 @@ function createItemCard(item) {
   const image = document.createElement('img');
   image.alt = describeItem(item);
   // Fades in once its picture is ready.
-  image.addEventListener('load', () => card.classList.add('is-ready'), { once: true });
+  for (const event of ['load', 'error']) image.addEventListener(event, () => card.classList.add('is-ready'), { once: true });
   card.append(image);
   if (item.favorite) card.append(document.querySelector('#favorite-mark').content.cloneNode(true));
   return card;

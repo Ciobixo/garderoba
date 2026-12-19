@@ -30,8 +30,6 @@ Un singur buton `--accent` pe ecran. Hainele sunt vedeta: fundalul din spatele l
 - **Etichete pe dulap:** pastilă albă semitransparentă, text `--text`
 - **Dulap:** hainele stau pe alb, câte trei pe rând, ca într-un catalog: drepte, fără umeraș, egale și centrate,
   oricum ar fi făcută poza
-- **Aspect nou:** la adăugare, cutele și umbrele din poză se netezesc singure, în telefon; imprimeurile, cusăturile și
-  fermoarele rămân. Butonul „Călcată” de pe haină arată din nou poza originală
 - **Ținută:** pe manechin sau în colaj (hainele la mijloc, geaca alături, pantofii și accesoriile în jur)
 - **Taburi:** pastile; cel activ are fundal `--accent` și text alb
 

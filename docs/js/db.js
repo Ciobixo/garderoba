@@ -1,3 +1,5 @@
+import { packImage, unpackImage } from './records.js';
+
 const DB_NAME = 'garderoba';
 const DB_VERSION = 4;
 const ITEMS = 'items';
@@ -47,25 +49,42 @@ async function run(storeName, mode, action) {
     const request = action(transaction.objectStore(storeName));
     // Resolve on commit, not on request success: only then is the data really saved.
     transaction.oncomplete = () => resolve(request.result);
-    transaction.onabort = () => reject(transaction.error);
-    transaction.onerror = () => reject(transaction.error);
+    // A failed request ends here too, with its reason.
+    transaction.onabort = () => reject(transaction.error ?? request.error ?? new Error(`The ${storeName} request was aborted`));
   });
 }
 
-export const findAllItems = () => run(ITEMS, 'readonly', (store) => store.getAll());
-export const findItem = (id) => run(ITEMS, 'readonly', (store) => store.get(id));
-export const saveItem = (item) => run(ITEMS, 'readwrite', (store) => store.put(item));
+const findRecords = (storeName) => run(storeName, 'readonly', (store) => store.getAll());
+const findAll = async (storeName) => (await findRecords(storeName)).map(unpackImage);
+const find = async (storeName, id) => unpackImage(await run(storeName, 'readonly', (store) => store.get(id)));
+
+async function save(storeName, record) {
+  // Reading the picture takes time, and a transaction would not wait for it.
+  const packed = await packImage(record);
+  return run(storeName, 'readwrite', (store) => store.put(packed));
+}
+
+/** Records that still hold a Blob, see records.js. */
+export async function listOldImages() {
+  const [items, outfits] = await Promise.all([ITEMS, OUTFITS].map(findRecords));
+  const isOld = ({ image }) => image instanceof Blob;
+  return { items: items.filter(isOld), outfits: outfits.filter(isOld) };
+}
+
+export const findAllItems = () => findAll(ITEMS);
+export const findItem = (id) => find(ITEMS, id);
+export const saveItem = (item) => save(ITEMS, item);
 export async function deleteItem(id) {
   await run(ITEMS, 'readwrite', (store) => store.delete(id));
   await run(PICTURES, 'readwrite', (store) => store.delete(id));
 }
 
-export const findPicture = (id) => run(PICTURES, 'readonly', (store) => store.get(id));
-export const savePicture = (picture) => run(PICTURES, 'readwrite', (store) => store.put(picture));
+export const findPicture = (id) => find(PICTURES, id);
+export const savePicture = (picture) => save(PICTURES, picture);
 
-export const findAllOutfits = () => run(OUTFITS, 'readonly', (store) => store.getAll());
-export const findOutfit = (id) => run(OUTFITS, 'readonly', (store) => store.get(id));
-export const saveOutfit = (outfit) => run(OUTFITS, 'readwrite', (store) => store.put(outfit));
+export const findAllOutfits = () => findAll(OUTFITS);
+export const findOutfit = (id) => find(OUTFITS, id);
+export const saveOutfit = (outfit) => save(OUTFITS, outfit);
 export const deleteOutfit = (id) => run(OUTFITS, 'readwrite', (store) => store.delete(id));
 
 export const findAllNotes = () => run(NOTES, 'readonly', (store) => store.getAll());

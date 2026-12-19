@@ -6,8 +6,9 @@ import { renderGallery, renderSaved, setUpGallery } from './gallery.js';
 import { setUpOffline } from './offline.js';
 import { renderOutfit, setUpOutfit } from './outfit.js';
 import { parseRoute } from './route.js';
+import { repairImages } from './repair.js';
 import { renderStatistics, setUpStatistics } from './statistics-screen.js';
-import { reportError } from './ui.js';
+import { reportError, showToast } from './ui.js';
 import { renderCategory, renderZones } from './wardrobe.js';
 
 const APP_NAME = 'Garderoba';
@@ -71,6 +72,18 @@ function setUpIntro() {
   });
 }
 
+/** Pictures come first: nothing may save a garment while its photo is being moved. */
+async function start() {
+  try {
+    const lost = await repairImages();
+    if (lost > 0) showToast('Unele poze s-au pierdut. Adaugă din nou hainele fără poză.');
+  } catch (error) {
+    console.error('The pictures could not be checked', error);
+  }
+  showRoute();
+  window.addEventListener('hashchange', showRoute);
+}
+
 setUpIntro();
 setUpAdd();
 setUpDetail();
@@ -80,8 +93,7 @@ setUpFeedback();
 setUpBackup();
 setUpStatistics();
 renderZones(document.querySelector('#wardrobe'));
-showRoute();
-window.addEventListener('hashchange', showRoute);
+start();
 // iOS Safari only applies :active styles when a touch listener exists.
 document.addEventListener('touchstart', () => {}, { passive: true });
 setUpOffline();
