@@ -1,5 +1,6 @@
 import { deleteOutfit, findAllOutfits, findOutfit, saveOutfit } from './db.js';
 import { newestFirst, outfitFileName, updateOutfit } from './outfits.js';
+import { shareFile } from './share.js';
 import { confirmAction, imageUrl, releaseImageUrl, reportError, showToast } from './ui.js';
 
 const UNNAMED = 'Ținută fără nume';
@@ -60,26 +61,11 @@ async function rename() {
   }
 }
 
-function download(file) {
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(file);
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 async function share() {
-  const file = new File([current.image], outfitFileName(current), { type: current.image.type });
-  if (!navigator.canShare?.({ files: [file] })) {
-    download(file);
-    return;
-  }
   try {
-    await navigator.share({ files: [file] });
+    await shareFile(new File([current.image], outfitFileName(current), { type: current.image.type }));
   } catch (error) {
-    // Closing the share sheet is not an error.
-    if (error.name !== 'AbortError') reportError('Nu am putut partaja ținuta. Încearcă din nou.', error);
+    reportError('Nu am putut partaja ținuta. Încearcă din nou.', error);
   }
 }
 

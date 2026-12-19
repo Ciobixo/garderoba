@@ -24,6 +24,12 @@ Pe Mac: <http://localhost:8780>. Pe iPhone, în aceeași rețea Wi-Fi: `http://<
 node --test "tests/*.test.js"
 ```
 
+## Copia de siguranță
+
+„Setări → Exportă tot” face un `.zip` cu `garderoba.json` (toate datele) și pozele, în `haine/` și `tinute/`.
+Importul adaugă doar ce lipsește de pe telefon și nu șterge nimic. Aplicația citește doar arhivele făcute de ea:
+un fișier dezarhivat și arhivat din nou poate fi refuzat.
+
 ## Înainte de publicare
 
 ```bash

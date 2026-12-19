@@ -1,7 +1,10 @@
 export const MAX_NAME_LENGTH = 60;
 
-function validateOutfit(outfit) {
+const isPlacement = ({ itemId, x, y, width }) => typeof itemId === 'string' && [x, y, width].every(Number.isFinite);
+
+export function validateOutfit(outfit) {
   if (outfit.placements.length === 0) throw new Error('An outfit needs at least one garment');
+  if (!outfit.placements.every(isPlacement)) throw new Error('An outfit has an unreadable garment');
   if (!(outfit.image instanceof Blob)) throw new Error('An outfit needs an image');
   return Object.freeze({ ...outfit, name: outfit.name.trim().slice(0, MAX_NAME_LENGTH) });
 }

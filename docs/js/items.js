@@ -17,7 +17,7 @@ export const COLORS = Object.freeze([
 
 export const MAX_NOTES_LENGTH = 500;
 
-function validateItem(item) {
+export function validateItem(item) {
   if (!isCategory(item.category)) throw new Error(`Unknown category: ${item.category}`);
   if (item.color !== null && !COLORS.some(({ id }) => id === item.color)) {
     throw new Error(`Unknown color: ${item.color}`);

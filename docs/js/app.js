@@ -1,13 +1,19 @@
 import { renderAdd, setUpAdd } from './add.js';
+import { renderSettings, setUpBackup } from './backup-screen.js';
 import { renderDetail, setUpDetail } from './detail.js';
+import { setUpFeedback } from './feedback.js';
 import { renderGallery, renderSaved, setUpGallery } from './gallery.js';
 import { renderOutfit, setUpOutfit } from './outfit.js';
 import { parseRoute } from './route.js';
+import { renderStatistics, setUpStatistics } from './statistics-screen.js';
 import { reportError } from './ui.js';
 import { renderCategory, renderZones } from './wardrobe.js';
 
 const APP_NAME = 'Garderoba';
-const WARDROBE_VIEWS = ['dulap', 'categorie', 'adauga', 'haina'];
+// The bottom bar button for screens that have none of their own.
+const NAV_VIEWS = {
+  categorie: 'dulap', adauga: 'dulap', haina: 'dulap', 'tinuta-salvata': 'tinute', statistici: 'setari',
+};
 const RENDERERS = {
   categorie: renderCategory,
   adauga: renderAdd,
@@ -15,12 +21,14 @@ const RENDERERS = {
   tinuta: renderOutfit,
   tinute: renderGallery,
   'tinuta-salvata': renderSaved,
+  setari: renderSettings,
+  statistici: renderStatistics,
 };
 
 let routeVersion = 0;
 
 function markActiveNav(view) {
-  const navView = WARDROBE_VIEWS.includes(view) ? 'dulap' : view.replace('tinuta-salvata', 'tinute');
+  const navView = NAV_VIEWS[view] ?? view;
   for (const link of document.querySelectorAll('.nav a')) {
     if (link.dataset.nav === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -67,6 +75,9 @@ setUpAdd();
 setUpDetail();
 setUpOutfit();
 setUpGallery();
+setUpFeedback();
+setUpBackup();
+setUpStatistics();
 renderZones(document.querySelector('#wardrobe'));
 showRoute();
 window.addEventListener('hashchange', showRoute);

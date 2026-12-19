@@ -9,5 +9,6 @@ export function parseRoute(hash) {
   if (view === 'adauga') return { view, param: isCategory(param) ? param : null };
   if ((view === 'haina' || view === 'tinuta') && param) return { view, param };
   if (view === 'tinute' && param) return { view: 'tinuta-salvata', param };
+  if (view === 'setari' && param === 'statistici') return { view: 'statistici', param: null };
   return { view: MAIN_VIEWS.includes(view) ? view : 'dulap', param: null };
 }

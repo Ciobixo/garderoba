@@ -9,6 +9,7 @@ import {
   addPlacement, countBehindArms, createPlacement, moveLayer, parseDraft, pickPlacement, refreshPlacements, transformPlacement,
 } from './placement.js';
 import { renderOutfitImage } from './render.js';
+import { readSetting, writeSetting } from './settings.js';
 import { confirmAction, describeItem, imageUrl, releaseImageUrl, reportError, showToast } from './ui.js';
 
 const DRAFT_KEY = 'outfit-draft-3';
@@ -31,23 +32,6 @@ let gestureStart = null;
 let editedOutfit = null;
 // Garments on the canvas: item id -> { element, picture, aspect, home, isOpaque }.
 const loaded = new Map();
-
-function readSetting(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch (error) {
-    console.error('Settings are unavailable', error);
-    return null;
-  }
-}
-
-function writeSetting(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch (error) {
-    console.error('The setting could not be saved', error);
-  }
-}
 
 function drawPlacement({ itemId, x, y, width }, index) {
   const { element } = loaded.get(itemId);

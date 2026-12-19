@@ -1,7 +1,10 @@
 const DB_NAME = 'garderoba';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const ITEMS = 'items';
 const OUTFITS = 'outfits';
+const NOTES = 'notes';
+// One record per day the app was opened: { id: '2026-12-20' }.
+const DAYS = 'days';
 
 let connection = null;
 
@@ -10,7 +13,7 @@ function openDb() {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       // Only ever add stores here: existing clothes must survive every update.
-      for (const name of [ITEMS, OUTFITS]) {
+      for (const name of [ITEMS, OUTFITS, NOTES, DAYS]) {
         if (!request.result.objectStoreNames.contains(name)) {
           request.result.createObjectStore(name, { keyPath: 'id' });
         }
@@ -56,6 +59,12 @@ export const findAllOutfits = () => run(OUTFITS, 'readonly', (store) => store.ge
 export const findOutfit = (id) => run(OUTFITS, 'readonly', (store) => store.get(id));
 export const saveOutfit = (outfit) => run(OUTFITS, 'readwrite', (store) => store.put(outfit));
 export const deleteOutfit = (id) => run(OUTFITS, 'readwrite', (store) => store.delete(id));
+
+export const findAllNotes = () => run(NOTES, 'readonly', (store) => store.getAll());
+export const saveNote = (note) => run(NOTES, 'readwrite', (store) => store.put(note));
+
+export const findAllDays = () => run(DAYS, 'readonly', (store) => store.getAllKeys());
+export const saveDay = (day) => run(DAYS, 'readwrite', (store) => store.put({ id: day }));
 
 /** Asks the browser not to clear the data on its own. Returns whether it agreed. */
 export async function requestPersistence() {
