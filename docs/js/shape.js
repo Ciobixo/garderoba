@@ -1,0 +1,111 @@
+// Reads a garment's outline to find where it sits on the body. Works on image rows:
+// every row is a list of opaque [start, end) runs in pixels.
+
+const OPAQUE_ALPHA = 128;
+// Where to measure each category, as a share of its height, and how wide the hook may be.
+const MEASURE_AT = Object.freeze({ topuri: 0.75, geci: 0.75, rochii: 0.3, pantaloni: 0.05 });
+const HANGING_CATEGORIES = ['topuri', 'geci', 'rochii'];
+const MAX_HOOK_SHARE = 0.3;
+const MAX_HOOK_HEIGHT = 0.3;
+const LEG_START_RANGE = [0.15, 0.75];
+const MIN_LEG_SHARE = 0.12;
+const SMOOTHING_SHARE = 0.03;
+// Space left between straightened legs at the hem, as a share of the garment width.
+const HEM_GAP = 0.15;
+
+export function getRows({ data, width, height }) {
+  return Array.from({ length: height }, (_, y) => {
+    const runs = [];
+    let start = -1;
+    for (let x = 0; x <= width; x += 1) {
+      const isOpaque = x < width && data[(y * width + x) * 4 + 3] >= OPAQUE_ALPHA;
+      if (isOpaque && start < 0) start = x;
+      if (!isOpaque && start >= 0) {
+        runs.push([start, x]);
+        start = -1;
+      }
+    }
+    return runs;
+  });
+}
+
+const widest = (runs) => runs.reduce((best, run) => (run[1] - run[0] > best[1] - best[0] ? run : best), [0, 0]);
+const extent = (runs) => (runs.length ? [runs[0][0], runs.at(-1)[1]] : [0, 0]);
+const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
+
+/** Median of the body run around one height, so a single odd row does not matter. */
+function measureAt(rows, share) {
+  const center = Math.round(rows.length * share);
+  const reach = Math.max(1, Math.round(rows.length * 0.03));
+  const runs = rows.slice(Math.max(0, center - reach), center + reach + 1).map(widest);
+  return { axis: median(runs.map(([a, b]) => (a + b) / 2)), width: median(runs.map(([a, b]) => b - a)) };
+}
+
+/** First row of fabric: skips the thin hook of a hanger above tops, jackets and dresses. */
+export function findFabricTop(rows, category) {
+  if (!HANGING_CATEGORIES.includes(category)) return 0;
+  const limit = measureAt(rows, MEASURE_AT[category]).width * MAX_HOOK_SHARE;
+  const top = rows.findIndex((runs) => {
+    const [start, end] = extent(runs);
+    return end - start > limit;
+  });
+  return top > 0 && top <= rows.length * MAX_HOOK_HEIGHT ? top : 0;
+}
+
+function smooth(values, reach) {
+  return values.map((_, index) => {
+    const near = values.slice(Math.max(0, index - reach), index + reach + 1);
+    return near.reduce((sum, value) => sum + value, 0) / near.length;
+  });
+}
+
+function findLegGap(runs, minLegWidth) {
+  const legs = runs.filter(([start, end]) => end - start >= minLegWidth);
+  return legs.length === 2 ? [legs[0][1], legs[1][0]] : null;
+}
+
+/**
+ * For trousers photographed with spread legs: how far to move each leg, row by row,
+ * so they hang straight. Returns null when there are no two separate legs.
+ */
+export function findLegShifts(rows) {
+  const [left, right] = rows.reduce(([a, b], runs) => {
+    const [start, end] = extent(runs);
+    return runs.length ? [Math.min(a, start), Math.max(b, end)] : [a, b];
+  }, [Infinity, 0]);
+  const garmentWidth = right - left;
+  const gaps = rows.map((runs) => findLegGap(runs, garmentWidth * MIN_LEG_SHARE));
+
+  const lastLegRow = gaps.findLastIndex(Boolean);
+  let start = lastLegRow;
+  while (start > 0 && gaps[start - 1]) start -= 1;
+  const [minStart, maxStart] = LEG_START_RANGE.map((share) => share * rows.length);
+  if (lastLegRow < rows.length * 0.85 || start < minStart || start > maxStart) return null;
+
+  // Near an angled hem one leg ends first; keep using the last complete row there.
+  const legGaps = gaps.slice(start).map((gap) => gap ?? gaps[lastLegRow]);
+  const reach = Math.max(1, Math.round(rows.length * SMOOTHING_SHARE));
+  const inner = [0, 1].map((side) => smooth(legGaps.map((gap) => gap[side]), reach));
+  const axis = (inner[0][0] + inner[1][0]) / 2;
+  const shifts = legGaps.map(([gapStart, gapEnd], index) => {
+    const progress = index / legGaps.length;
+    const target = Math.min(inner[1][index] - inner[0][index], garmentWidth * HEM_GAP * progress) / 2;
+    const ease = Math.min(1, index / (reach * 3));
+    return {
+      split: (gapStart + gapEnd) / 2,
+      left: (axis - target - inner[0][index]) * ease,
+      right: (axis + target - inner[1][index]) * ease,
+    };
+  });
+  return { start, axis, shifts };
+}
+
+/** Center line and body width in pixels, or null when the outline says nothing useful. */
+export function measureGarment(rows, category) {
+  const share = MEASURE_AT[category];
+  const [firstStart, firstEnd] = extent(rows[0]);
+  const isPhoto = rows.every((runs) => runs.length === 1 && runs[0][0] === firstStart && runs[0][1] === firstEnd);
+  if (!share || isPhoto) return null;
+  const { axis, width } = measureAt(rows, share);
+  return width > 0 ? { axis, width } : null;
+}

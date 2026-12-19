@@ -1,5 +1,6 @@
 import { CATEGORIES } from './categories.js';
 import { findAllItems } from './db.js';
+import { dressGarment } from './dress.js';
 import { setUpGestures } from './gestures.js';
 import { itemsInCategory } from './items.js';
 import { createMask } from './masks.js';
@@ -8,22 +9,22 @@ import {
 } from './placement.js';
 import { confirmAction, describeItem, imageUrl, reportError } from './ui.js';
 
-const DRAFT_KEY = 'outfit-draft';
-const SILHOUETTE_KEY = 'outfit-silhouette';
+const DRAFT_KEY = 'outfit-draft-2';
+const MANNEQUIN_KEY = 'outfit-mannequin';
 const ALL = 'toate';
 
 const canvas = document.querySelector('#canvas');
 const layers = document.querySelector('#canvas-layers');
 const tray = document.querySelector('#tray-items');
 const filters = document.querySelector('#tray-filters');
-const silhouetteButton = document.querySelector('#outfit-silhouette');
+const mannequinButton = document.querySelector('#outfit-mannequin');
 
 let items = [];
 let placements = [];
 let selectedId = null;
 let activeFilter = ALL;
 let gestureStart = null;
-// Loaded garments: item id -> { element, aspect, isOpaque }.
+// Garments on the canvas: item id -> { element, aspect, measure, isOpaque }.
 const loaded = new Map();
 
 function readSetting(key) {
@@ -56,7 +57,10 @@ function drawPlacement({ itemId, x, y, width }, index) {
 function draw() {
   const placedIds = new Set(placements.map(({ itemId }) => itemId));
   for (const [id, { element }] of loaded) {
-    if (!placedIds.has(id)) element.remove();
+    if (placedIds.has(id)) continue;
+    // Forget it, so a large wardrobe cannot use up the phone's memory.
+    element.remove();
+    loaded.delete(id);
   }
   placements.forEach((placement, index) => {
     const { element } = loaded.get(placement.itemId);
@@ -79,21 +83,18 @@ function update(nextPlacements, nextSelectedId) {
   writeSetting(DRAFT_KEY, JSON.stringify(placements));
 }
 
-async function loadGarment(item) {
-  if (loaded.has(item.id)) return;
+async function createGarment(item) {
   const image = new Image();
   image.src = imageUrl(item);
-  image.alt = describeItem(item);
-  image.draggable = false;
   await image.decode();
+  const { canvas: picture, aspect, measure } = dressGarment(image, item.category);
+  picture.setAttribute('role', 'img');
+  picture.setAttribute('aria-label', describeItem(item));
   const element = document.createElement('div');
   element.className = 'garment';
-  element.append(image);
-  loaded.set(item.id, {
-    element,
-    aspect: image.naturalWidth / image.naturalHeight,
-    isOpaque: createMask(image),
-  });
+  element.append(picture);
+  const share = measure && { axis: measure.axis / picture.width, width: measure.width / picture.width };
+  return { element, aspect, measure: share, isOpaque: createMask(picture) };
 }
 
 const isPlaced = (id) => placements.some(({ itemId }) => itemId === id);
@@ -108,10 +109,11 @@ async function toggleGarment(item) {
     return;
   }
   try {
-    await loadGarment(item);
+    const garment = await createGarment(item);
     // A double tap can finish loading twice.
     if (isPlaced(item.id)) return;
-    update(addPlacement(placements, createPlacement(item, loaded.get(item.id).aspect)), item.id);
+    loaded.set(item.id, garment);
+    update(addPlacement(placements, createPlacement(item, garment.aspect, garment.measure)), item.id);
   } catch (error) {
     reportError('Nu am putut pune haina pe pânză. Încearcă din nou.', error);
   }
@@ -162,16 +164,18 @@ export async function renderOutfit(param, isCurrent) {
   const nextItems = await findAllItems();
   const byId = new Map(nextItems.map((item) => [item.id, item]));
   const draft = parseDraft(readSetting(DRAFT_KEY) ?? '[]', (id) => byId.has(id));
-  await Promise.all(draft.map(({ itemId }) => loadGarment(byId.get(itemId))));
+  const missing = draft.filter(({ itemId }) => !loaded.has(itemId));
+  const garments = await Promise.all(missing.map(({ itemId }) => createGarment(byId.get(itemId))));
   if (!isCurrent()) return;
+  missing.forEach(({ itemId }, index) => loaded.set(itemId, garments[index]));
   items = nextItems;
   renderTray();
   update(draft, null);
 }
 
-function showSilhouette(isVisible) {
-  document.querySelector('#silhouette').hidden = !isVisible;
-  silhouetteButton.setAttribute('aria-pressed', String(isVisible));
+function showMannequin(isVisible) {
+  document.querySelector('#mannequin').hidden = !isVisible;
+  mannequinButton.setAttribute('aria-pressed', String(isVisible));
 }
 
 function setUpCanvasGestures() {
@@ -220,10 +224,10 @@ export function setUpOutfit() {
     if (isConfirmed) update([], null);
   });
 
-  showSilhouette(readSetting(SILHOUETTE_KEY) !== 'off');
-  silhouetteButton.addEventListener('click', () => {
-    const isVisible = silhouetteButton.getAttribute('aria-pressed') !== 'true';
-    showSilhouette(isVisible);
-    writeSetting(SILHOUETTE_KEY, isVisible ? 'on' : 'off');
+  showMannequin(readSetting(MANNEQUIN_KEY) !== 'off');
+  mannequinButton.addEventListener('click', () => {
+    const isVisible = mannequinButton.getAttribute('aria-pressed') !== 'true';
+    showMannequin(isVisible);
+    writeSetting(MANNEQUIN_KEY, isVisible ? 'on' : 'off');
   });
 }

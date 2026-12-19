@@ -5,3 +5,6 @@ PROTOTIP-garderoba.md
 # Third-party screenshots: kept local only.
 assets/inspiration/*
 !assets/inspiration/.gitkeep
+
+# Local photos used only for testing.
+docs/_samples/

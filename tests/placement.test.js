@@ -23,6 +23,19 @@ test('keeps every new garment fully on the canvas, whatever its shape', () => {
   }
 });
 
+test('fits a measured shirt to the mannequin and centers its body', () => {
+  const { x, y, width } = createPlacement({ id: 'a', category: 'topuri' }, 1, { axis: 0.55, width: 0.6 });
+  const bodyWidth = width * 0.6;
+  assert.ok(Math.abs(bodyWidth - 0.245) < 1e-9);
+  assert.ok(Math.abs(x + 0.05 * width) < 1e-9);
+  assert.ok(Math.abs(y - width / 2 - 0.163) < 1e-9);
+});
+
+test('keeps long trousers above the floor', () => {
+  const { y, width } = createPlacement({ id: 'a', category: 'pantaloni' }, 0.3, { axis: 0.5, width: 0.9 });
+  assert.ok(y + width / 0.3 / 2 <= 0.96);
+});
+
 test('layers a jacket over a top even when the jacket was added first', () => {
   const placements = ['geci', 'topuri', 'pantaloni'].reduce((all, c) => addPlacement(all, place(c, c)), []);
   assert.deepEqual(ids(placements), ['pantaloni', 'topuri', 'geci']);

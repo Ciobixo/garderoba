@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="css/app.css?v=df4a12da">
   <link rel="stylesheet" href="css/wardrobe.css?v=4c950f6e">
   <link rel="stylesheet" href="css/items.css?v=9c5dae5f">
-  <link rel="stylesheet" href="css/outfit.css?v=2d5f018f">
-  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=88e8749c", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5fe824c3", "./js/detail.js": "./js/detail.js?v=d6d60a0c", "./js/gestures.js": "./js/gestures.js?v=00e315b6", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/masks.js": "./js/masks.js?v=a0a15745", "./js/outfit.js": "./js/outfit.js?v=cfa8fd49", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/placement.js": "./js/placement.js?v=85b2d8c4", "./js/route.js": "./js/route.js?v=79b7ea2b", "./js/ui.js": "./js/ui.js?v=abbf1e26", "./js/wardrobe.js": "./js/wardrobe.js?v=bfd52cb3"}}</script>
+  <link rel="stylesheet" href="css/outfit.css?v=0436da47">
+  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=88e8749c", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5fe824c3", "./js/detail.js": "./js/detail.js?v=d6d60a0c", "./js/dress.js": "./js/dress.js?v=5ff35a3c", "./js/gestures.js": "./js/gestures.js?v=00e315b6", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/masks.js": "./js/masks.js?v=a0a15745", "./js/outfit.js": "./js/outfit.js?v=7bae3532", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/placement.js": "./js/placement.js?v=efc6dfd7", "./js/route.js": "./js/route.js?v=79b7ea2b", "./js/shape.js": "./js/shape.js?v=54f99e59", "./js/ui.js": "./js/ui.js?v=abbf1e26", "./js/wardrobe.js": "./js/wardrobe.js?v=bfd52cb3"}}</script>
 </head>
 <body>
   <main>
@@ -88,7 +88,7 @@
       <div class="outfit-bar">
         <div id="outfit-header">
           <h1 tabindex="-1">Ținută nouă</h1>
-          <button type="button" id="outfit-silhouette" class="chip" aria-pressed="true">Siluetă</button>
+          <button type="button" id="outfit-mannequin" class="chip" aria-pressed="true">Manechin</button>
           <button type="button" id="outfit-clear" class="chip">Golește</button>
         </div>
         <div id="layer-tools" hidden>
@@ -98,7 +98,7 @@
         </div>
       </div>
       <div id="canvas" class="canvas">
-        <img id="silhouette" class="silhouette" src="images/silhouette.svg" alt="" draggable="false">
+        <img id="mannequin" class="mannequin" src="images/mannequin.svg" alt="" draggable="false">
         <div id="canvas-layers"></div>
         <p id="canvas-hint" class="canvas-hint" hidden>Atinge o haină de mai jos</p>
         <div id="canvas-empty" class="canvas-empty" hidden>

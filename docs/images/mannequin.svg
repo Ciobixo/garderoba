@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="1000" viewBox="0 0 400 1000">
+<defs>
+<linearGradient id="b" x1="95" x2="305" gradientUnits="userSpaceOnUse"><stop stop-color="#D3ACA6"/><stop offset=".22" stop-color="#EBD1CB"/><stop offset=".45" stop-color="#F8EAE5"/><stop offset=".72" stop-color="#EACFC9"/><stop offset="1" stop-color="#CDA59F"/></linearGradient>
+<linearGradient id="l" x1="125" x2="198" gradientUnits="userSpaceOnUse"><stop stop-color="#D3ACA6"/><stop offset=".45" stop-color="#F6E6E1"/><stop offset="1" stop-color="#D6B1AB"/></linearGradient>
+<linearGradient id="r" x1="202" x2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#D6B1AB"/><stop offset=".5" stop-color="#F4E2DD"/><stop offset="1" stop-color="#CDA59F"/></linearGradient>
+<radialGradient id="h" cx=".42" cy=".36" r=".72"><stop stop-color="#FBF0EC"/><stop offset=".6" stop-color="#EBD1CB"/><stop offset="1" stop-color="#D0A9A3"/></radialGradient>
+<linearGradient id="n" x2="0" y2="1"><stop stop-color="#C79E98"/><stop offset=".5" stop-color="#E9CFC9"/><stop offset="1" stop-color="#F3E0DB"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="968" rx="118" ry="16" fill="#EBD3D2" opacity=".7"/>
+<path fill="url(#l)" d="M108 488C108 540 124 600 130 660 134 704 134 726 133 760 132 810 146 862 151 908 152 926 141 944 136 956 134 964 142 967 154 966L176 964C182 963 183 956 182 948 180 930 179 918 180 904 184 850 190 800 189 754 188 716 192 690 194 650 197 600 200 560 200 520Z"/>
+<path fill="url(#r)" d="M292 488C292 540 276 600 270 660 266 704 266 726 267 760 268 810 254 862 249 908 248 926 259 944 264 956 266 964 258 967 246 966L224 964C218 963 217 956 218 948 220 930 221 918 220 904 216 850 210 800 211 754 212 716 208 690 206 650 203 600 200 560 200 520Z"/>
+<path fill="url(#b)" d="M174 158C172 170 150 174 128 180 106 186 98 200 99 222 100 240 112 246 117 262 121 286 119 306 124 330 130 358 136 372 135 392 132 424 110 448 108 488 110 512 150 524 200 526 250 524 290 512 292 488 290 448 268 424 265 392 264 372 270 358 276 330 281 306 279 286 283 262 288 246 300 240 301 222 302 200 294 186 272 180 250 174 228 170 226 158Z"/>
+<path fill="none" stroke="#C79E98" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" d="M152 190Q176 200 192 197M248 190Q224 200 208 197M136 288Q160 306 188 292M264 288Q240 306 212 292"/>
+<path fill="url(#n)" d="M178 110C179 134 178 148 172 162 184 176 216 176 228 162 222 148 221 134 222 110Z"/>
+<path fill="url(#h)" d="M200 22C232 22 243 48 241 76 239 104 222 132 200 134 178 132 161 104 159 76 157 48 168 22 200 22Z"/>
+</svg>
