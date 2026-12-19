@@ -1,7 +1,7 @@
 /* The canvas takes all the space between the title row and the clothes tray. */
 .outfit { display: flex; flex-direction: column; gap: 8px; height: 100dvh; min-height: 520px; padding: calc(env(safe-area-inset-top) + 10px) 12px var(--nav-space); }
 
-.outfit-bar > div { display: flex; align-items: center; gap: 8px; height: 44px; }
+.outfit-bar { display: flex; align-items: center; gap: 8px; height: 44px; }
 .outfit-bar h1 { flex: 1; padding-left: 8px; font-size: 28px; white-space: nowrap; }
 .chip {
   min-height: 44px;
@@ -16,12 +16,19 @@
 .chip:active { transform: scale(.97); }
 .chip:disabled { color: var(--muted); opacity: .6; }
 .chip[aria-pressed="true"] { background: var(--soft); }
-#layer-tools .chip { flex: 1; }
+.chip-main { background: var(--accent); color: #fff; }
+.chip-main:disabled { color: #fff; opacity: .45; }
+
+.stage-area { position: relative; flex: 1; min-height: 0; }
+.canvas-tools { position: absolute; bottom: 10px; display: grid; gap: 6px; }
+.canvas-tools-left { left: 10px; }
+.canvas-tools-right { right: 10px; }
+.canvas-tools .chip { padding: 0 12px; background: var(--bg); font-size: 13px; }
+.canvas-tools .chip[aria-pressed="true"] { background: var(--soft); }
 
 .canvas {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  height: 100%;
   overflow: hidden;
   border-radius: 20px;
   background: var(--card);
@@ -40,7 +47,7 @@
 @keyframes garment-drop { from { opacity: 0; transform: translateY(-40px) rotate(-2deg); } }
 
 .canvas-hint { position: absolute; top: 45%; left: 50%; width: max-content; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: var(--shadow); translate: -50%; pointer-events: none; }
-.canvas-empty { position: absolute; inset: 0; display: grid; align-content: center; gap: 12px; padding: 24px; background: rgba(255, 255, 255, .8); text-align: center; }
+.canvas-empty { position: absolute; inset: 0; display: grid; align-content: center; gap: 12px; padding: 24px; border-radius: 20px; background: rgba(255, 255, 255, .88); text-align: center; }
 
 .tray-filters, .tray-items { display: flex; gap: 8px; margin: 0 -12px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
 .tray-filters::-webkit-scrollbar, .tray-items::-webkit-scrollbar { display: none; }
@@ -51,3 +58,14 @@
 .tray-item:active { transform: scale(.94); }
 .tray-item[aria-pressed="true"] { border-color: var(--accent); }
 .tray-item img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+/* Saved outfits */
+.outfit-card { display: grid; gap: 4px; padding: 8px 8px 10px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); text-align: center; transition: transform .15s; }
+.outfit-card:active { transform: scale(.97); }
+.outfit-card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; }
+.outfit-card span { overflow: hidden; padding: 0 6px; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+
+.photo-outfit { height: calc(100dvh - 360px - env(safe-area-inset-top)); min-height: 260px; margin-top: 4px; padding: 8px; }
+.name-input { display: block; width: 100%; min-height: 52px; padding: 0 16px; border: 1px solid var(--soft); border-radius: 999px; background: var(--card); color: var(--text); font: 400 16px var(--sans); text-align: center; }
+.photo-outfit + .name-input { margin: 16px 0 12px; }
+.saved-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -7,6 +7,7 @@ export function parseRoute(hash) {
   const [view, param] = hash.replace(/^#\/?/, '').split('/');
   if (view === 'dulap' && isCategory(param)) return { view: 'categorie', param };
   if (view === 'adauga') return { view, param: isCategory(param) ? param : null };
-  if (view === 'haina' && param) return { view, param };
+  if ((view === 'haina' || view === 'tinuta') && param) return { view, param };
+  if (view === 'tinute' && param) return { view: 'tinuta-salvata', param };
   return { view: MAIN_VIEWS.includes(view) ? view : 'dulap', param: null };
 }

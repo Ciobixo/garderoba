@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="css/app.css?v=df4a12da">
   <link rel="stylesheet" href="css/wardrobe.css?v=4c950f6e">
   <link rel="stylesheet" href="css/items.css?v=9c5dae5f">
-  <link rel="stylesheet" href="css/outfit.css?v=0436da47">
-  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=88e8749c", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5fe824c3", "./js/detail.js": "./js/detail.js?v=d6d60a0c", "./js/dress.js": "./js/dress.js?v=5ff35a3c", "./js/gestures.js": "./js/gestures.js?v=00e315b6", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/masks.js": "./js/masks.js?v=a0a15745", "./js/outfit.js": "./js/outfit.js?v=7bae3532", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/placement.js": "./js/placement.js?v=efc6dfd7", "./js/route.js": "./js/route.js?v=79b7ea2b", "./js/shape.js": "./js/shape.js?v=54f99e59", "./js/ui.js": "./js/ui.js?v=abbf1e26", "./js/wardrobe.js": "./js/wardrobe.js?v=bfd52cb3"}}</script>
+  <link rel="stylesheet" href="css/outfit.css?v=1d287d22">
+  <script type="importmap">{"imports": {"./js/add.js": "./js/add.js?v=5963e0a9", "./js/app.js": "./js/app.js?v=2a873d00", "./js/categories.js": "./js/categories.js?v=3bd9b90c", "./js/db.js": "./js/db.js?v=5bf192af", "./js/detail.js": "./js/detail.js?v=d6d60a0c", "./js/dress.js": "./js/dress.js?v=5ff35a3c", "./js/gallery.js": "./js/gallery.js?v=3451dc33", "./js/gestures.js": "./js/gestures.js?v=00e315b6", "./js/image.js": "./js/image.js?v=2480c88c", "./js/items.js": "./js/items.js?v=1f1771d8", "./js/masks.js": "./js/masks.js?v=a0a15745", "./js/outfit.js": "./js/outfit.js?v=7970ace0", "./js/outfits.js": "./js/outfits.js?v=447e75b2", "./js/pixels.js": "./js/pixels.js?v=63646822", "./js/placement.js": "./js/placement.js?v=efc6dfd7", "./js/render.js": "./js/render.js?v=b6cb56db", "./js/route.js": "./js/route.js?v=7eb6cf2a", "./js/shape.js": "./js/shape.js?v=54f99e59", "./js/ui.js": "./js/ui.js?v=abbf1e26", "./js/wardrobe.js": "./js/wardrobe.js?v=bfd52cb3"}}</script>
 </head>
 <body>
   <main>
@@ -86,21 +86,24 @@
 
     <section data-view="tinuta" class="screen outfit" hidden>
       <div class="outfit-bar">
-        <div id="outfit-header">
-          <h1 tabindex="-1">Ținută nouă</h1>
-          <button type="button" id="outfit-mannequin" class="chip" aria-pressed="true">Manechin</button>
-          <button type="button" id="outfit-clear" class="chip">Golește</button>
+        <h1 id="outfit-title" tabindex="-1">Ținută nouă</h1>
+        <button type="button" id="outfit-save" class="chip chip-main" disabled>Salvează</button>
+      </div>
+      <div class="stage-area">
+        <div id="canvas" class="canvas">
+          <img id="mannequin" class="mannequin" src="images/mannequin.svg" alt="" draggable="false">
+          <div id="canvas-layers"></div>
+          <p id="canvas-hint" class="canvas-hint" hidden>Atinge o haină de mai jos</p>
         </div>
-        <div id="layer-tools" hidden>
+        <div class="canvas-tools canvas-tools-left">
+          <button type="button" id="outfit-clear" class="chip" hidden>Golește</button>
+          <button type="button" id="outfit-mannequin" class="chip" aria-pressed="true">Manechin</button>
+        </div>
+        <div id="layer-tools" class="canvas-tools canvas-tools-right" hidden>
           <button type="button" id="layer-front" class="chip">În față</button>
           <button type="button" id="layer-back" class="chip">În spate</button>
           <button type="button" id="layer-remove" class="chip">Scoate</button>
         </div>
-      </div>
-      <div id="canvas" class="canvas">
-        <img id="mannequin" class="mannequin" src="images/mannequin.svg" alt="" draggable="false">
-        <div id="canvas-layers"></div>
-        <p id="canvas-hint" class="canvas-hint" hidden>Atinge o haină de mai jos</p>
         <div id="canvas-empty" class="canvas-empty" hidden>
           <h2>Dulapul e gol</h2>
           <p>Adaugă câteva haine, apoi combină-le aici.</p>
@@ -115,10 +118,28 @@
 
     <section data-view="tinute" class="screen" hidden>
       <h1 tabindex="-1">Ținutele mele</h1>
-      <div class="empty">
+      <div id="gallery" class="grid"></div>
+      <div id="gallery-empty" class="empty" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid"/></svg>
         <h2>Nicio ținută salvată</h2>
-        <p>Aici vei găsi combinațiile tale preferate.</p>
+        <p>Combină câteva haine și salvează prima ținută.</p>
+        <a class="button button-main" href="#/tinuta">Creează o ținută</a>
+      </div>
+    </section>
+
+    <section data-view="tinuta-salvata" class="screen" hidden>
+      <a class="back" href="#/tinute">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ținutele mele
+      </a>
+      <h1 class="sr-only" tabindex="-1">Ținută salvată</h1>
+      <div id="saved" hidden>
+        <div class="photo photo-outfit"><img id="saved-image" alt="Ținuta salvată"></div>
+        <input id="saved-name" class="name-input" maxlength="60" placeholder="Dă-i un nume" aria-label="Numele ținutei" enterkeyhint="done" autocomplete="off">
+        <div class="saved-actions">
+          <button type="button" id="saved-share" class="button button-main">Partajează</button>
+          <a id="saved-edit" class="button" href="#/tinute">Editează</a>
+        </div>
+        <button type="button" id="saved-delete" class="text-button">Șterge ținuta</button>
       </div>
     </section>
 
@@ -141,6 +162,15 @@
     <a href="#/tinute" data-nav="tinute"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid"/></svg>Ținutele mele</a>
     <a href="#/setari" data-nav="setari"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings"/></svg>Setări</a>
   </nav>
+
+  <dialog id="save-dialog" aria-labelledby="save-title">
+    <form method="dialog">
+      <h2 id="save-title">Salvezi ținuta?</h2>
+      <input id="save-name" class="name-input" maxlength="60" placeholder="Nume (opțional)" aria-label="Nume, opțional" enterkeyhint="done" autocomplete="off">
+      <button value="save" class="button button-main">Salvează</button>
+      <button value="cancel" class="button">Renunță</button>
+    </form>
+  </dialog>
 
   <dialog id="confirm-dialog" aria-labelledby="confirm-title">
     <form method="dialog">
@@ -167,6 +197,6 @@
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="9" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="5" rx="1.500"/><rect x="4" y="16" width="6.500" height="4" rx="1.500"/><rect x="13.500" y="12" width="6.500" height="8" rx="1.500"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></symbol>
   </svg>
-  <script type="module" src="js/app.js?v=88e8749c"></script>
+  <script type="module" src="js/app.js?v=2a873d00"></script>
 </body>
 </html>

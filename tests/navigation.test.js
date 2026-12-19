@@ -25,6 +25,11 @@ test('opens the add screen with or without a chosen category', () => {
   assert.deepEqual(parseRoute('#/adauga/nimic'), { view: 'adauga', param: null });
 });
 
+test('opens a saved outfit to view or to edit', () => {
+  assert.deepEqual(parseRoute('#/tinute/abc'), { view: 'tinuta-salvata', param: 'abc' });
+  assert.deepEqual(parseRoute('#/tinuta/abc'), { view: 'tinuta', param: 'abc' });
+});
+
 test('opens one garment only when the link has an id', () => {
   assert.deepEqual(parseRoute('#/haina/abc-1'), { view: 'haina', param: 'abc-1' });
   assert.equal(parseRoute('#/haina').view, 'dulap');

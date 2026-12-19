@@ -1,13 +1,21 @@
 const DB_NAME = 'garderoba';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const ITEMS = 'items';
+const OUTFITS = 'outfits';
 
 let connection = null;
 
 function openDb() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => request.result.createObjectStore(ITEMS, { keyPath: 'id' });
+    request.onupgradeneeded = () => {
+      // Only ever add stores here: existing clothes must survive every update.
+      for (const name of [ITEMS, OUTFITS]) {
+        if (!request.result.objectStoreNames.contains(name)) {
+          request.result.createObjectStore(name, { keyPath: 'id' });
+        }
+      }
+    };
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result;
@@ -27,11 +35,11 @@ function getConnection() {
   return connection;
 }
 
-async function run(mode, action) {
+async function run(storeName, mode, action) {
   const db = await getConnection();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(ITEMS, mode);
-    const request = action(transaction.objectStore(ITEMS));
+    const transaction = db.transaction(storeName, mode);
+    const request = action(transaction.objectStore(storeName));
     // Resolve on commit, not on request success: only then is the data really saved.
     transaction.oncomplete = () => resolve(request.result);
     transaction.onabort = () => reject(transaction.error);
@@ -39,10 +47,15 @@ async function run(mode, action) {
   });
 }
 
-export const findAllItems = () => run('readonly', (store) => store.getAll());
-export const findItem = (id) => run('readonly', (store) => store.get(id));
-export const saveItem = (item) => run('readwrite', (store) => store.put(item));
-export const deleteItem = (id) => run('readwrite', (store) => store.delete(id));
+export const findAllItems = () => run(ITEMS, 'readonly', (store) => store.getAll());
+export const findItem = (id) => run(ITEMS, 'readonly', (store) => store.get(id));
+export const saveItem = (item) => run(ITEMS, 'readwrite', (store) => store.put(item));
+export const deleteItem = (id) => run(ITEMS, 'readwrite', (store) => store.delete(id));
+
+export const findAllOutfits = () => run(OUTFITS, 'readonly', (store) => store.getAll());
+export const findOutfit = (id) => run(OUTFITS, 'readonly', (store) => store.get(id));
+export const saveOutfit = (outfit) => run(OUTFITS, 'readwrite', (store) => store.put(outfit));
+export const deleteOutfit = (id) => run(OUTFITS, 'readwrite', (store) => store.delete(id));
 
 /** Asks the browser not to clear the data on its own. Returns whether it agreed. */
 export async function requestPersistence() {

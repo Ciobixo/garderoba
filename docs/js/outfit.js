@@ -1,13 +1,15 @@
 import { CATEGORIES } from './categories.js';
-import { findAllItems } from './db.js';
+import { findAllItems, findOutfit, requestPersistence, saveOutfit } from './db.js';
 import { dressGarment } from './dress.js';
 import { setUpGestures } from './gestures.js';
 import { itemsInCategory } from './items.js';
+import { createOutfit, updateOutfit } from './outfits.js';
 import { createMask } from './masks.js';
 import {
   addPlacement, createPlacement, moveLayer, parseDraft, pickPlacement, transformPlacement,
 } from './placement.js';
-import { confirmAction, describeItem, imageUrl, reportError } from './ui.js';
+import { renderOutfitImage } from './render.js';
+import { confirmAction, describeItem, imageUrl, releaseImageUrl, reportError, showToast } from './ui.js';
 
 const DRAFT_KEY = 'outfit-draft-2';
 const MANNEQUIN_KEY = 'outfit-mannequin';
@@ -24,7 +26,9 @@ let placements = [];
 let selectedId = null;
 let activeFilter = ALL;
 let gestureStart = null;
-// Garments on the canvas: item id -> { element, aspect, measure, isOpaque }.
+// The saved outfit being edited, or null for a new one.
+let editedOutfit = null;
+// Garments on the canvas: item id -> { element, picture, aspect, measure, isOpaque }.
 const loaded = new Map();
 
 function readSetting(key) {
@@ -70,9 +74,9 @@ function draw() {
   for (const button of tray.children) {
     button.setAttribute('aria-pressed', String(placedIds.has(button.dataset.id)));
   }
-  document.querySelector('#outfit-header').hidden = Boolean(selectedId);
   document.querySelector('#layer-tools').hidden = !selectedId;
-  document.querySelector('#outfit-clear').disabled = placements.length === 0;
+  document.querySelector('#outfit-clear').hidden = placements.length === 0;
+  document.querySelector('#outfit-save').disabled = placements.length === 0;
   document.querySelector('#canvas-hint').hidden = placements.length > 0 || items.length === 0;
 }
 
@@ -80,7 +84,7 @@ function update(nextPlacements, nextSelectedId) {
   placements = nextPlacements;
   selectedId = nextSelectedId;
   draw();
-  writeSetting(DRAFT_KEY, JSON.stringify(placements));
+  if (!editedOutfit) writeSetting(DRAFT_KEY, JSON.stringify(placements));
 }
 
 async function createGarment(item) {
@@ -94,7 +98,7 @@ async function createGarment(item) {
   element.className = 'garment';
   element.append(picture);
   const share = measure && { axis: measure.axis / picture.width, width: measure.width / picture.width };
-  return { element, aspect, measure: share, isOpaque: createMask(picture) };
+  return { element, picture, aspect, measure: share, isOpaque: createMask(picture) };
 }
 
 const isPlaced = (id) => placements.some(({ itemId }) => itemId === id);
@@ -160,17 +164,72 @@ function renderTray() {
   document.querySelector('#canvas-empty').hidden = items.length > 0;
 }
 
-export async function renderOutfit(param, isCurrent) {
-  const nextItems = await findAllItems();
+function readPlacements(outfit, byId) {
+  if (!outfit) return parseDraft(readSetting(DRAFT_KEY) ?? '[]', (id) => byId.has(id));
+  const available = outfit.placements.filter(({ itemId }) => byId.has(itemId));
+  if (available.length < outfit.placements.length) showToast('O parte din haine nu mai sunt în dulap.');
+  return available;
+}
+
+export async function renderOutfit(outfitId, isCurrent) {
+  const [nextItems, outfit = null] = await Promise.all([findAllItems(), outfitId ? findOutfit(outfitId) : null]);
+  if (!isCurrent()) return;
+  if (outfitId && !outfit) {
+    showToast('Ținuta nu mai există.');
+    window.location.replace('#/tinute');
+    return;
+  }
   const byId = new Map(nextItems.map((item) => [item.id, item]));
-  const draft = parseDraft(readSetting(DRAFT_KEY) ?? '[]', (id) => byId.has(id));
+  const draft = readPlacements(outfit, byId);
   const missing = draft.filter(({ itemId }) => !loaded.has(itemId));
   const garments = await Promise.all(missing.map(({ itemId }) => createGarment(byId.get(itemId))));
   if (!isCurrent()) return;
   missing.forEach(({ itemId }, index) => loaded.set(itemId, garments[index]));
   items = nextItems;
+  editedOutfit = outfit;
+  document.querySelector('#outfit-title').textContent = outfit ? 'Editezi ținuta' : 'Ținută nouă';
   renderTray();
   update(draft, null);
+}
+
+async function save(name) {
+  const savedPlacements = placements;
+  const previous = editedOutfit;
+  const isMannequinVisible = mannequinButton.getAttribute('aria-pressed') === 'true';
+  const image = await renderOutfitImage(
+    savedPlacements,
+    loaded,
+    isMannequinVisible ? document.querySelector('#mannequin') : null,
+  );
+  const changes = { name, placements: savedPlacements, image };
+  const outfit = previous ? updateOutfit(previous, changes) : createOutfit(changes);
+  await saveOutfit(outfit);
+  releaseImageUrl(outfit.id);
+  update([], null);
+  showToast('Ținuta a fost salvată');
+  window.location.replace('#/tinute');
+  requestPersistence().catch((error) => console.error('Persistence request failed', error));
+}
+
+function setUpSaving() {
+  const dialog = document.querySelector('#save-dialog');
+  const saveButton = document.querySelector('#outfit-save');
+  const nameInput = document.querySelector('#save-name');
+  saveButton.addEventListener('click', () => {
+    nameInput.value = editedOutfit?.name ?? '';
+    dialog.returnValue = '';
+    dialog.showModal();
+  });
+  dialog.addEventListener('close', async () => {
+    if (dialog.returnValue !== 'save') return;
+    saveButton.disabled = true;
+    try {
+      await save(nameInput.value);
+    } catch (error) {
+      saveButton.disabled = false;
+      reportError('Nu am putut salva ținuta. Încearcă din nou.', error);
+    }
+  });
 }
 
 function showMannequin(isVisible) {
@@ -208,6 +267,7 @@ function setUpCanvasGestures() {
 
 export function setUpOutfit() {
   setUpCanvasGestures();
+  setUpSaving();
   new ResizeObserver(() => {
     if (canvas.clientHeight > 0) placements.forEach(drawPlacement);
   }).observe(canvas);
