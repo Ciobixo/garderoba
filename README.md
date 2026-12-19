@@ -39,8 +39,11 @@ Telefonul nu rulează Blender: primește doar imaginile gata făcute din `docs/d
 ```bash
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/make.py -- tshirt DOSAR
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/make.py -- jeans DOSAR
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/make.py -- sweater DOSAR
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/make.py -- jacket DOSAR
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/pack.py -- DOSAR docs
 ```
 
 Colțurile tiparelor din
-`garments.py` și `trousers.py` trebuie să fie aceleași cu cele din `docs/js/landmarks.js`.
+`garments.py` și `trousers.py` trebuie să fie aceleași cu cele din `docs/js/landmarks.js`, iar cele din
+`uppers.py` cu cele din `docs/js/uppers.js`.

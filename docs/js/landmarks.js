@@ -1,5 +1,6 @@
 // Finds the corners of a garment in its photo and pairs them with the same corners on the
 // flat pattern shaped in Blender. Pattern values must match garments.py and trousers.py there.
+import { clamp, farthest, findCut, findSleeveCorners, interpolate, mean, topAt } from './outline.js';
 import { centralRun, findLegShifts, findSleeves, isSleevePixel } from './shape.js';
 
 const SHIRT = Object.freeze({
@@ -15,58 +16,12 @@ const JEANS = Object.freeze({
   // Photos show the inside of the back above the front edge; skip this share of the height.
   waistDip: 0.042, cornerInset: 0.01, shortestHem: 0.66,
 });
-// A garment this close to the full length is meant to have it.
-const FULL_LENGTH = 0.85;
 // Where the edges of trousers are measured, from the waist to the crotch and on to the hem.
 const HIP_STEPS = [0.35, 0.7, 1];
 const LEG_STEPS = [0.2, 0.4, 0.6, 0.8];
 // Edges are read this far inside the fabric, as a share of the hips, to leave the cut-out's halo behind.
 const EDGE_INSET = 0.008;
 const QUARTER_TURN = Math.SQRT1_2;
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const mean = (a, b) => (a + b) / 2;
-
-function interpolate(points, at) {
-  const next = Math.max(1, points.findIndex(([position]) => position >= at));
-  const [[y0, v0], [y1, v1]] = [points[next - 1], points[next]];
-  return v0 + ((v1 - v0) * (at - y0)) / (y1 - y0);
-}
-
-/** The outline point that lies farthest in a direction. */
-function farthest(rows, [dx, dy], accepts) {
-  let best = null;
-  let bestReach = -Infinity;
-  rows.forEach((runs, y) => {
-    for (const x of runs.flatMap(([start, end]) => [start, end - 1])) {
-      const reach = x * dx + y * dy;
-      if (reach <= bestReach || !accepts(x, y)) continue;
-      bestReach = reach;
-      best = [x, y];
-    }
-  });
-  return best;
-}
-
-const topAt = (rows, x) => rows.findIndex((runs) => runs.some(([start, end]) => start <= x && end > x));
-
-/** Ends a short garment earlier on the pattern instead of stretching it. */
-function findCut(top, length, full, shortest) {
-  return length >= (full - top) * FULL_LENGTH ? full : clamp(top + length, shortest, full);
-}
-
-function findSleeveCorners(rows, sleeve, shoulder) {
-  const isSleeve = (x, y) => isSleevePixel(x, y, rows, sleeve);
-  const along = [sleeve.center.x - shoulder[0], sleeve.center.y - shoulder[1]];
-  const length = Math.hypot(...along);
-  const [ax, ay] = along.map((value) => value / length);
-  const [nx, ny] = [sleeve.side * ay, -sleeve.side * ax];
-  return {
-    out: farthest(rows, [ax + nx, ay + ny], isSleeve),
-    // Mostly along the sleeve, so the armpit does not win over the hem.
-    inner: farthest(rows, [ax - 0.5 * nx, ay - 0.5 * ny], isSleeve),
-  };
-}
 
 /**
  * Returns { halves: [left, right], cut, scale } or null when it is not a T-shirt.

@@ -1,7 +1,7 @@
-"""Simulates one garment on the mannequin and renders it.
+"""Shapes one garment on the mannequin and renders it.
 
 Run: blender --background --python make.py -- GARMENT OUTPUT_DIR
-GARMENT is jeans or a name from garments.py.
+GARMENT is jeans or a name from garments.py or uppers.py.
 """
 import sys
 from pathlib import Path
@@ -13,6 +13,7 @@ import body
 import garments
 from render import render_all
 from trousers import make_trousers
+from uppers import DESIGNS, make_upper
 
 FRAMES = 150
 INFLATED_AT = 40
@@ -48,8 +49,12 @@ fabric = body.material("Fabric", (0.8, 0.8, 0.8), 0.9)
 if name == "jeans":
     bpy.context.scene.frame_set(FRAMES)
     garment = make_trousers(fabric)
+elif name in DESIGNS:
+    bpy.context.scene.frame_set(FRAMES)
+    garment = make_upper(name, fabric)
 else:
     garment = simulate(name, mannequin, fabric)
 whole = body.merge_mannequin(mannequin)
 bpy.ops.wm.save_as_mainfile(filepath=str(out / f"{name}.blend"))
-render_all(whole, garment, out / name)
+# Uppers cover the body completely; the app cuts their neckline.
+render_all(whole, garment, out / name, is_body_hidden=name in DESIGNS)

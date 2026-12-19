@@ -11,7 +11,7 @@ const DEFAULTS = Object.freeze({
   accesorii: { layer: 5, x: 0.23, y: 0.45, maxWidth: 0.18, maxHeight: 0.18 },
 });
 // Raise when the mannequin or the fitting changes, so saved garments move to their new place.
-export const FIT_VERSION = 4;
+export const FIT_VERSION = 5;
 const MIN_WIDTH = 0.05;
 const MAX_WIDTH = 2;
 

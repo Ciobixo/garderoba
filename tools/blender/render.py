@@ -71,7 +71,7 @@ def pattern_material():
     return result
 
 
-def render_all(mannequin, garment, prefix):
+def render_all(mannequin, garment, prefix, is_body_hidden=False):
     """Writes PREFIX-mannequin.png, PREFIX-light.exr and PREFIX-pattern.exr."""
     scene = set_up_scene()
     scene.cycles.samples, scene.cycles.use_denoising = 96, True
@@ -79,6 +79,7 @@ def render_all(mannequin, garment, prefix):
     render(scene, f"{prefix}-mannequin.png", "PNG", "8")
     garment.hide_render = False
     mannequin.is_holdout = True
+    mannequin.hide_render = is_body_hidden
     render(scene, f"{prefix}-light.exr", "OPEN_EXR", "32")
     garment.data.materials[0] = pattern_material()
     scene.cycles.samples, scene.cycles.use_denoising = 1, False
